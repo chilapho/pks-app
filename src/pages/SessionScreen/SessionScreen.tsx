@@ -20,7 +20,7 @@ interface SessionScreenProps {
   exerciseNumber: number
   setExerciseNumber: React.Dispatch<React.SetStateAction<number>>
   onSaveExercise: (exercise: Partial<Exercise>) => void
-  onStartRecording?: () => Promise<void>
+  onStartRecording?: (props: { notes: string; type: string }) => Promise<void>
   onStopRecording?: () => Promise<void>
   exercises: Exercise[]
   isRecording: boolean
@@ -274,7 +274,7 @@ export function SessionScreen({
                 setRecordingStartedAt(new Date().toISOString());
                 setRecordingEndedAt(null);
                 if (onStartRecording) {
-                  await onStartRecording();
+                  await onStartRecording({ notes, type: exerciseType });
                 }
               }}
               disabled={isRecording || !!recordingStartedAt}

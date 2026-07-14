@@ -186,7 +186,7 @@ export function App() {
         }
     };
 
-    const handleStartRecording = async () => {
+    const handleStartRecording = async (exProps?: { notes?: string; type?: string }) => {
         const expId = backendExperimentId;
         if (!expId) {
             console.error('No backendExperimentId available to start recording');
@@ -197,6 +197,8 @@ export function App() {
             const exBody = {
                 properties: {
                     exerciseNumber: exerciseNumber.toString(),
+                    notes: exProps?.notes || '',
+                    type: exProps?.type || 'normal pace',
                 }
             };
             const responseEx = await fetch(`${API_BASE}/experiments/${expId}/exercises`, {
@@ -242,25 +244,6 @@ export function App() {
     };
 
     const handleSaveExercise = async (exData: Partial<Exercise>) => {
-        if (activeExerciseId) {
-            try {
-                await fetch(`${API_BASE}/exercises/${activeExerciseId}`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        properties: {
-                            notes: exData.properties?.notes || '',
-                            type: exData.properties?.type || 'normal pace',
-                        }
-                    }),
-                });
-            } catch (err) {
-                console.error('Failed to patch exercise properties:', err);
-            }
-        }
-
         const newExercise: Exercise = {
             id: activeExerciseId || Math.random().toString(36).substring(7),
             experimentId: backendExperimentId || '',
