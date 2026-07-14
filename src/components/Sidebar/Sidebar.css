@@ -1,0 +1,81 @@
+.sidebar-container {
+  width: 16rem;
+  background-color: var(--color-surface);
+  border-right: 1px solid var(--color-cream);
+  display: flex;
+  flex-direction: column;
+  padding: 2.5rem 1.5rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 2.5rem;
+  padding-left: 0.5rem;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-nav-item {
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+}
+
+.sidebar-nav-item:hover:not(:disabled) {
+  color: var(--color-brown);
+  background-color: rgba(235, 227, 196, 0.3);
+}
+
+.sidebar-nav-item.active {
+  color: var(--color-brown);
+  font-weight: 700;
+  background-color: var(--color-cream);
+}
+
+.sidebar-nav-item:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.sidebar-logout {
+  margin-top: auto;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+}
+
+.sidebar-logout:hover {
+  color: #c0392b;
+  background-color: rgba(192, 57, 43, 0.08);
+}

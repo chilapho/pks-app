@@ -1,0 +1,37 @@
+.skeleton-loader-wrapper {
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+}
+
+.skeleton-block {
+  background: linear-gradient(90deg, #F3F1EB 25%, #EBE8DE 50%, #F3F1EB 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: 0.75rem;
+}
+
+.skeleton-block-header {
+  height: 6rem;
+}
+
+.skeleton-block-card {
+  height: 8rem;
+}
+
+.skeleton-block-grid {
+  height: 24rem;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,81 @@
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  border: 1px solid transparent;
+}
+
+.badge-active {
+  background-color: rgba(143, 164, 130, 0.15);
+  /* sage/15 */
+  color: var(--color-sage-dark);
+  border-color: rgba(143, 164, 130, 0.3);
+}
+
+.badge-pending {
+  background-color: rgba(107, 74, 34, 0.08);
+  /* brown/8 */
+  color: var(--color-brown);
+  border-color: rgba(107, 74, 34, 0.18);
+}
+
+.badge-processing {
+  background-color: rgba(107, 74, 34, 0.08);
+  color: var(--color-brown);
+  border-color: rgba(107, 74, 34, 0.18);
+}
+
+.badge-cleared {
+  background-color: rgba(183, 196, 168, 0.25);
+  color: #556c46;
+  border-color: rgba(143, 164, 130, 0.4);
+}
+
+.badge-completed {
+  background-color: rgba(143, 164, 130, 0.15);
+  color: var(--color-sage-dark);
+  border-color: rgba(143, 164, 130, 0.3);
+}
+
+.badge-aborted {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.badge-idle {
+  background-color: rgba(107, 74, 34, 0.08);
+  color: var(--color-brown);
+  border-color: rgba(107, 74, 34, 0.18);
+}
+
+.badge-recording {
+  background-color: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.badge-unknown {
+  background-color: #f3f4f6;
+  color: #6b7280;
+  border-color: #e5e7eb;
+}
+
+.badge-healthy {
+  background-color: rgba(143, 164, 130, 0.15);
+  /* sage/15 */
+  color: var(--color-sage-dark);
+  border-color: rgba(143, 164, 130, 0.3);
+}
+
+.badge-pd {
+  background-color: rgba(107, 74, 34, 0.08);
+  /* brown/8 */
+  color: var(--color-brown);
+  border-color: rgba(107, 74, 34, 0.18);
+}
