@@ -37,6 +37,9 @@ export function App() {
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(() => {
         return !!sessionStorage.getItem('access_token');
     });
+    const [username, setUsername] = useState<string>(() => {
+        return sessionStorage.getItem('username') || '';
+    });
     const [location, setLocation] = useLocation();
     const [profile, setProfile] = useState<ExperimentInput>(() => ({
         patientNumber: 'P-',
@@ -46,6 +49,7 @@ export function App() {
             gender: '',
             status: '',
             dateOfBirth: '',
+            notes: '',
         }
     }));
     const [agreed, setAgreed] = useState(false);
@@ -94,6 +98,7 @@ export function App() {
                 gender: '',
                 status: '',
                 dateOfBirth: '',
+                notes: '',
             }
         });
         setAgreed(false);
@@ -124,6 +129,8 @@ export function App() {
                 console.log('Login successful:', data);
                 if (data.access_token) {
                     sessionStorage.setItem('access_token', data.access_token);
+                    sessionStorage.setItem('username', username);
+                    setUsername(username);
                     setIsLoggedIn(true);
                     setLocation('/experiments');
                     return true;
@@ -158,6 +165,7 @@ export function App() {
                     gender: data.properties?.gender || '',
                     status: data.properties?.status || '',
                     dateOfBirth: data.properties?.dateOfBirth || '',
+                    notes: data.properties?.notes || '',
                 }
             };
             if (backendExperimentId) {
@@ -294,6 +302,7 @@ export function App() {
                         gender: profile.properties?.gender || '',
                         status: profile.properties?.status || '',
                         dateOfBirth: profile.properties?.dateOfBirth || '',
+                        notes: profile.properties?.notes || '',
                         aborted: 'true',
                     }
                 };
@@ -319,6 +328,8 @@ export function App() {
 
     const handleLogout = () => {
         sessionStorage.removeItem('access_token');
+        sessionStorage.removeItem('username');
+        setUsername('');
         setIsLoggedIn(false);
         setLocation('/login');
     };
@@ -395,7 +406,8 @@ export function App() {
             (profile.properties?.gender || '') !== '' ||
             profile.height !== null ||
             profile.weight !== null ||
-            (profile.properties?.status || '') !== '';
+            (profile.properties?.status || '') !== '' ||
+            (profile.properties?.notes || '') !== '';
 
         return isProfileChanged || agreed || notes !== '' || exerciseNumber > 1 || conditionIndex > 0 || rep > 1;
     };
@@ -498,6 +510,7 @@ export function App() {
     return (
         <div className="main-layout-wrapper">
             <Sidebar
+                username={username}
                 onLogout={handleLogout}
                 onNavigateNew={handleNavigateNew}
                 onNavigateList={handleNavigateList}

@@ -29,7 +29,8 @@
 .detail-header-card {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  position: relative;
   background-color: var(--color-surface);
   border: 1px solid var(--color-cream);
   border-radius: 1rem;
@@ -100,20 +101,20 @@
   padding-bottom: 0.75rem;
 }
 
-.profile-grid {
+.exercise-detail-container .profile-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1.5rem;
 }
 
 @media (max-width: 768px) {
-  .profile-grid {
+  .exercise-detail-container .profile-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 480px) {
-  .profile-grid {
+  .exercise-detail-container .profile-grid {
     grid-template-columns: 1fr;
   }
 }

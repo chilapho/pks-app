@@ -259,6 +259,8 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
+  padding: 0.4rem 0.8rem !important;
+  font-size: 0.875rem !important;
 }
 
 /* Pagination container and styling */

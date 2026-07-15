@@ -12,8 +12,37 @@
   --color-text-primary: #2B2620;
   --color-text-secondary: #6B6560;
   --color-text-muted: #9B9590;
+  --color-destructive: #dc2626;
+  --color-warning: #d97706;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Colors variants */
+  --primary-bg: var(--color-brown);
+  --primary-hover-bg: var(--color-brown-dark);
+
+  --secondary-bg: var(--color-sage);
+  --secondary-hover-bg: var(--color-sage-dark);
+
+  --soft-bg: var(--color-cream);
+  --soft-hover-bg: var(--color-cream-light);
+  --soft-text: var(--color-brown);
+
+  --outline-border: var(--color-brown);
+  --outline-text: var(--color-brown);
+  --outline-hover-bg: var(--color-brown);
+
+  --neutral-border: var(--color-cream);
+  --neutral-hover-bg: var(--color-cream);
+
+  --destructive-border: var(--color-destructive);
+  --destructive-text: var(--color-destructive);
+  --destructive-hover-bg: var(--color-destructive);
+
+  --warning-border: var(--color-warning);
+  --warning-text: var(--color-warning);
+  --warning-hover-bg: var(--color-warning);
 }
+
 body {
   font-family: var(--font-sans), sans-serif;
   background-color: var(--color-canvas);

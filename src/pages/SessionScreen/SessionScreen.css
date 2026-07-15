@@ -163,15 +163,22 @@
 .recording-controls {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
   border-bottom: 1px solid var(--color-cream);
   padding-bottom: 2rem;
+}
+
+.recording-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
 .navigation-controls {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .navigation-right {
@@ -294,4 +301,76 @@
   font-weight: 700;
   margin-bottom: 0.5rem;
   color: var(--color-text-primary);
+}
+
+.completed-exercises-card {
+  margin-top: 1.5rem;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.completed-exercises-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: var(--color-text-primary);
+}
+
+.completed-exercises-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.completed-exercise-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background-color: rgba(143, 164, 130, 0.08);
+  border: 1px solid rgba(143, 164, 130, 0.2);
+  border-radius: 0.5rem;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.completed-exercise-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(43, 38, 32, 0.05);
+}
+
+.completed-exercise-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.completed-exercise-badge {
+  background-color: var(--color-sage);
+  color: white;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.25rem;
+  text-transform: uppercase;
+}
+
+.completed-exercise-type {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-transform: capitalize;
+}
+
+.completed-exercise-notes {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin-left: 1rem;
+  border-left: 1px solid var(--color-cream);
+  padding-left: 0.5rem;
+}
+
+.completed-exercise-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
 }

@@ -6,7 +6,9 @@ type ButtonVariant =
 'soft' |
 'outline' |
 'ghost' |
-'neutral';
+'neutral' |
+'destructive' |
+'warning';
 type ButtonSize = 'md' | 'lg' | 'none';
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -28,7 +30,9 @@ export function Button({
     soft: 'btn-soft',
     outline: 'btn-outline',
     ghost: 'btn-ghost',
-    neutral: 'btn-neutral'
+    neutral: 'btn-neutral',
+    destructive: 'btn-destructive',
+    warning: 'btn-warning'
   };
   const sizeClasses = {
     md: 'btn-md',

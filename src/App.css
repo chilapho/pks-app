@@ -73,4 +73,30 @@
   gap: 1rem;
 }
 
+/* Ensure consistent button dimensions and font sizes across the main experiment flow */
+.privacy-footer .btn,
+.briefing-footer .btn,
+.recording-controls .btn,
+.navigation-controls .btn,
+.debriefing-footer .btn,
+.debriefing-success-container .btn {
+  min-width: 14.5rem;
+  font-size: 1rem;
+  padding: 0.75rem 2rem;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Shared Profile Grid styling */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  .profile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 

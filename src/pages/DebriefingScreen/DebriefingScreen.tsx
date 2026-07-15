@@ -46,6 +46,7 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
           gender: profile?.properties?.gender || '',
           status: profile?.properties?.status || '',
           dateOfBirth: profile?.properties?.dateOfBirth || '',
+          notes: profile?.properties?.notes || '',
         }
       };
 
@@ -146,9 +147,9 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
           <p>You are now free to go. Have a wonderful rest of your day.</p>
         </ScriptPanel>
 
-        <div className="debriefing-footer" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', alignItems: 'flex-end' }}>
+        <div className="debriefing-footer">
           {saveError && (
-            <div style={{ color: 'var(--color-brown)', fontWeight: 500, fontSize: '0.875rem' }}>
+            <div className="debriefing-save-error">
               {saveError}
             </div>
           )}

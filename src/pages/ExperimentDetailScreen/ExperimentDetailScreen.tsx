@@ -1,15 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import useSWR from 'swr';
 import { useLocation } from 'wouter';
-import { ArrowLeft, Download, Activity } from 'lucide-react';
+import { ArrowLeft, Download, Activity, Trash2 } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge.tsx';
 import { SkeletonLoader } from '../../components/SkeletonLoader/SkeletonLoader.tsx';
 import { InfoField } from '../../components/InfoField/InfoField.tsx';
-import { NotesPanel } from '../../components/NotesPanel/NotesPanel.tsx';
+import { ConfirmModal } from '../../components/ConfirmModal/ConfirmModal.tsx';
 import { fetcher, API_BASE } from '../../lib/api.ts';
 import type { Experiment, Exercise } from '../../lib/types.ts';
+import { KebabMenu } from '../../components/KebabMenu/KebabMenu.tsx';
+import { ParticipantProfileCard } from '../../components/ParticipantProfileCard/ParticipantProfileCard.tsx';
 import './ExperimentDetailScreen.css';
 
 interface ExperimentDetailScreenProps {
@@ -24,7 +26,6 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
     data: experiment,
     error: expError,
     isLoading: expLoading,
-    mutate: mutateExperiment,
   } = useSWR<Experiment>(
     `${API_BASE}/experiments/${experimentId}`,
     fetcher
@@ -43,51 +44,28 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
   const isLoading = expLoading || exLoading;
   const error = expError?.message ?? exError?.message ?? null;
 
-  // Local notes state — synced from fetched experiment
-  const [notes, setNotes] = useState('');
-  const [isSavingNotes, setIsSavingNotes] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  useEffect(() => {
-    if (experiment) {
-      setNotes(experiment.properties?.notes || '');
-    }
-  }, [experiment]);
+  const handleExport = (type: 'experiment' | 'exercise', name: string) => {
+    alert(`Exporting ${type} data for: ${name}\nDownload will start shortly...`);
+  };
 
-  const handleSaveNotes = async () => {
-    if (!experiment) return;
-    setIsSavingNotes(true);
+  const handleDeleteExperiment = async () => {
     try {
-      const updatedProperties = {
-        ...experiment.properties,
-        notes,
-      };
-
-      const response = await fetch(`${API_BASE}/experiments/${experiment.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ properties: updatedProperties }),
+      const response = await fetch(`${API_BASE}/experiments/${experimentId}`, {
+        method: 'DELETE',
       });
-
       if (response.ok) {
-        // Optimistically update cached experiment
-        mutateExperiment(
-          { ...experiment, properties: updatedProperties },
-          { revalidate: false }
-        );
-        alert('Notes saved successfully!');
+        setLocation('/experiments');
       } else {
-        alert('Failed to save notes.');
+        alert('Failed to delete experiment.');
       }
     } catch (err) {
       console.error(err);
       alert('A network error occurred.');
     } finally {
-      setIsSavingNotes(false);
+      setShowDeleteModal(false);
     }
-  };
-
-  const handleExport = (type: 'experiment' | 'exercise', name: string) => {
-    alert(`Exporting ${type} data for: ${name}\nDownload will start shortly...`);
   };
 
   if (isLoading) {
@@ -140,15 +118,21 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
       {/* Main Title & Action header */}
       <div className="detail-header-row">
         <h1 className="detail-title">Experiment: {patientLabel}</h1>
-        <Button
-          onClick={() => handleExport('experiment', patientLabel)}
-          variant="outline"
-          size="md"
-          className="export-btn"
-        >
-          <Download className="w-4 h-4" />
-          Export experiment
-        </Button>
+        <KebabMenu
+          items={[
+            {
+              label: 'Export experiment',
+              icon: <Download className="w-4 h-4" />,
+              onClick: () => handleExport('experiment', patientLabel),
+            },
+            {
+              label: 'Delete experiment',
+              icon: <Trash2 className="w-4 h-4" />,
+              onClick: () => setShowDeleteModal(true),
+              variant: 'danger',
+            },
+          ]}
+        />
       </div>
 
       {/* Experiment Core Metadata card */}
@@ -166,50 +150,28 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
       </SurfaceCard>
 
       {/* Participant Profile details card */}
-      <SurfaceCard className="profile-details-card" padding="p-8">
-        <h2 className="detail-section-title">Participant Profile</h2>
-        <div className="detail-info-grid-4">
-          <InfoField
-            label="Date of birth"
-            value={
-              experiment.properties?.dateOfBirth
-                ? new Date(experiment.properties.dateOfBirth).toLocaleDateString(undefined, {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })
-                : '—'
-            }
-          />
-          <InfoField label="Gender" value={experiment.properties?.gender || '—'} capitalize />
-          <InfoField
-            label="Height / Weight"
-            value={
-              experiment.height || experiment.weight
-                ? `${experiment.height ? `${experiment.height} cm` : '—'} / ${experiment.weight ? `${experiment.weight} kg` : '—'}`
-                : '—'
-            }
-          />
-          <InfoField label="Participant Status" value={experiment.properties?.status || '—'} capitalize />
-        </div>
-      </SurfaceCard>
+      <ParticipantProfileCard
+        experiment={experiment}
+        title="Participant Profile"
+        titleClassName="detail-section-title"
+        className="profile-details-card"
+        padding="p-8"
+      />
 
-      {/* Notes and Annotations editable box */}
+      {/* Notes and Annotations Section */}
       <SurfaceCard className="notes-card" padding="p-8">
-        <NotesPanel
-          notes={notes}
-          onChange={setNotes}
-          onSave={handleSaveNotes}
-          isSaving={isSavingNotes}
-          originalNotes={experiment.properties?.notes || ''}
-          readOnly={true}
-        />
+        <h2 className="detail-section-title">Notes and Annotations</h2>
+        <div className="notes-box">
+          <p className="notes-content">
+            {experiment.properties?.notes || 'No notes recorded for this experiment.'}
+          </p>
+        </div>
       </SurfaceCard>
 
       {/* Exercises Table card */}
       <SurfaceCard className="exercises-card" padding="none">
         <div className="exercises-header-wrapper">
-          <h2 className="detail-section-title" style={{ margin: 0, padding: '1.5rem 1.5rem 0.5rem 1.5rem' }}>
+          <h2 className="detail-section-title">
             Exercises ({exerciseList.length})
           </h2>
         </div>
@@ -295,6 +257,15 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
           </div>
         )}
       </SurfaceCard>
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        title="Delete Experiment"
+        message="Are you sure you want to delete this experiment? All related exercises and recording data will be lost permanently."
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+        onConfirm={handleDeleteExperiment}
+        onCancel={() => setShowDeleteModal(false)}
+      />
     </div>
   );
 }

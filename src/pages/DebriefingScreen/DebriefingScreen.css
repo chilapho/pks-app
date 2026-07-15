@@ -32,8 +32,15 @@
 }
 .debriefing-footer {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-end;
   margin-top: auto;
+}
+.debriefing-save-error {
+  color: var(--color-brown);
+  font-weight: 500;
+  font-size: 0.875rem;
 }
 /* Success State Styles */
 .debriefing-success-container {

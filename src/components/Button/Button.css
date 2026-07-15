@@ -9,78 +9,119 @@
   cursor: pointer;
   box-sizing: border-box;
 }
+
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
 .btn-primary {
-  background-color: var(--color-brown);
+  background-color: var(--primary-bg);
   color: white;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   border-radius: 0.75rem;
   border: none;
 }
+
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-brown-dark);
+  background-color: var(--primary-hover-bg);
 }
+
 .btn-secondary {
-  background-color: var(--color-sage);
+  background-color: var(--secondary-bg);
   color: white;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   border-radius: 0.75rem;
   border: none;
 }
+
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-sage-dark);
+  background-color: var(--secondary-hover-bg);
 }
+
 .btn-soft {
-  background-color: var(--color-cream);
-  color: var(--color-brown);
+  background-color: var(--soft-bg);
+  color: var(--soft-text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   border-radius: 0.75rem;
   border: none;
 }
+
 .btn-soft:hover:not(:disabled) {
-  background-color: var(--color-cream-light);
+  background-color: var(--soft-hover-bg);
 }
+
 .btn-outline {
   background-color: transparent;
-  border: 1px solid var(--color-brown);
-  color: var(--color-brown);
+  border: 1px solid var(--outline-border);
+  color: var(--outline-text);
   border-radius: 0.75rem;
 }
+
 .btn-outline:hover:not(:disabled) {
-  background-color: var(--color-brown);
+  background-color: var(--outline-hover-bg);
   color: white;
 }
+
 .btn-ghost {
   background-color: transparent;
   border: none;
   color: var(--color-text-secondary);
 }
+
 .btn-ghost:hover:not(:disabled) {
   color: var(--color-brown);
 }
+
 .btn-neutral {
   background-color: transparent;
-  border: 1px solid var(--color-cream);
+  border: 1px solid var(--neutral-border);
   color: var(--color-text-primary);
   border-radius: 0.75rem;
 }
+
 .btn-neutral:hover:not(:disabled) {
-  background-color: var(--color-cream);
+  background-color: var(--neutral-hover-bg);
 }
+
+.btn-destructive {
+  background-color: transparent;
+  border: 1px solid var(--destructive-border);
+  color: var(--destructive-text);
+  border-radius: 0.75rem;
+}
+
+.btn-destructive:hover:not(:disabled) {
+  background-color: var(--destructive-hover-bg);
+  color: white;
+}
+
+.btn-warning {
+  background-color: transparent;
+  border: 1px solid var(--warning-border);
+  color: var(--warning-text);
+  border-radius: 0.75rem;
+}
+
+.btn-warning:hover:not(:disabled) {
+  background-color: var(--warning-hover-bg);
+  color: white;
+}
+
 .btn-md {
   padding: 0.75rem 2rem;
   font-size: 1rem;
 }
+
 .btn-lg {
   padding: 1rem 2rem;
   font-size: 1.125rem;
 }
+
 .btn-none {
   padding: 0;
 }
+
 .btn-full {
   width: 100%;
 }

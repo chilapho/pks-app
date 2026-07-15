@@ -1,26 +1,19 @@
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import { useLocation } from 'wouter';
-import { Trash2, X, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
-import { FormField, TextInput, SelectInput } from '../../components/FormField/FormField.tsx';
+import { FormField, TextInput } from '../../components/FormField/FormField.tsx';
+import { SearchableSelect } from '../../components/SearchableSelect/SearchableSelect.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge.tsx';
 import { fetcher, API_BASE } from '../../lib/api.ts';
-import { ConfirmModal } from '../../components/ConfirmModal/ConfirmModal.tsx';
 import './ExperimentListScreen.css';
 
 import type { Experiment, ExperimentPage } from '../../lib/types.ts';
 
 export function ExperimentListScreen() {
   const [, setLocation] = useLocation();
-  const [deleteModal, setDeleteModal] = useState<{
-    isOpen: boolean;
-    experimentId: string | null;
-  }>({
-    isOpen: false,
-    experimentId: null,
-  });
 
   // SWR: fetch all experiments (large page size for client-side filtering).
   // Polls every 30 s to pick up changes from other operators.
@@ -58,51 +51,6 @@ export function ExperimentListScreen() {
     setCurrentPage(1);
     mutate();
   }, [filterAge, filterGender, filterStatus, filterDate]);
-
-  // Delete an experiment confirmation trigger
-  const showDeleteConfirm = (id: string) => {
-    setDeleteModal({
-      isOpen: true,
-      experimentId: id,
-    });
-  };
-
-  const executeDelete = async () => {
-    const id = deleteModal.experimentId;
-    if (!id) return;
-    try {
-      const response = await fetch(`${API_BASE}/experiments/${id}`, {
-        method: 'DELETE',
-      });
-      if (response.ok) {
-        // Optimistically update cached data
-        mutate(
-          (prev) =>
-            prev
-              ? { ...prev, items: prev.items.filter((exp) => exp.id !== id) }
-              : prev,
-          { revalidate: false }
-        );
-        // Adjust page if current page becomes empty
-        const newTotalFiltered = filteredExperiments.length - 1;
-        const newMaxPage = Math.max(1, Math.ceil(newTotalFiltered / pageSize));
-        if (currentPage > newMaxPage) {
-          setCurrentPage(newMaxPage);
-        }
-      } else {
-        alert('Failed to delete experiment.');
-      }
-    } catch (err) {
-      console.error(err);
-      alert('A network error occurred.');
-    } finally {
-      setDeleteModal({ isOpen: false, experimentId: null });
-    }
-  };
-
-  const cancelDelete = () => {
-    setDeleteModal({ isOpen: false, experimentId: null });
-  };
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -188,27 +136,31 @@ export function ExperimentListScreen() {
           </FormField>
 
           <FormField label="Gender">
-            <SelectInput
+            <SearchableSelect
               value={filterGender}
-              onChange={(e) => setFilterGender(e.target.value)}
-            >
-              <option value="">All Genders</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="prefer-not">Prefer not to say</option>
-            </SelectInput>
+              onChange={(val) => setFilterGender(val)}
+              options={[
+                { value: '', label: 'All Genders' },
+                { value: 'male', label: 'Male' },
+                { value: 'female', label: 'Female' },
+                { value: 'other', label: 'Other' },
+                { value: 'prefer-not', label: 'Prefer not to say' },
+              ]}
+              placeholder="Select or search gender..."
+            />
           </FormField>
 
           <FormField label="Participant Status">
-            <SelectInput
+            <SearchableSelect
               value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value)}
-            >
-              <option value="">All Statuses</option>
-              <option value="healthy">Healthy</option>
-              <option value="pd">PD</option>
-            </SelectInput>
+              onChange={(val) => setFilterStatus(val)}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'healthy', label: 'Healthy' },
+                { value: 'pd', label: 'PD' },
+              ]}
+              placeholder="Select or search status..."
+            />
           </FormField>
 
           <FormField label="Create date">
@@ -271,7 +223,6 @@ export function ExperimentListScreen() {
                     <th>Participant Status</th>
                     <th>Completed/Aborted</th>
                     <th>Created Date</th>
-                    <th aria-label="Actions"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -315,15 +266,6 @@ export function ExperimentListScreen() {
                           <StatusBadge status={expStatus} />
                         </td>
                         <td className="text-secondary text-sm">{dateFormatted}</td>
-                        <td className="action-cell">
-                          <button
-                            onClick={() => showDeleteConfirm(exp.id)}
-                            className="delete-row-btn"
-                            title="Delete Experiment"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
                       </tr>
                     );
                   })}
@@ -380,15 +322,6 @@ export function ExperimentListScreen() {
           </>
         )}
       </SurfaceCard>
-      <ConfirmModal
-        isOpen={deleteModal.isOpen}
-        title="Delete Experiment"
-        message="Are you sure you want to delete this experiment? All related exercises and recording data will be lost permanently."
-        confirmLabel="Yes, Delete"
-        cancelLabel="Cancel"
-        onConfirm={executeDelete}
-        onCancel={cancelDelete}
-      />
     </div>
   );
 }

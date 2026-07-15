@@ -39,7 +39,7 @@ export function BriefingScreen({ onNext }: BriefingScreenProps) {
         </ScriptPanel>
 
         <div className="briefing-footer">
-          <Button onClick={onNext} variant="primary" size="lg">
+          <Button onClick={onNext} variant="primary" >
             Start Experiment
           </Button>
         </div>

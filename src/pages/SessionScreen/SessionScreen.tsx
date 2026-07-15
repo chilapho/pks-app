@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
-import { Play, Square } from 'lucide-react';
+import { Play, Square, Check } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { ConfirmModal } from '../../components/ConfirmModal/ConfirmModal.tsx';
+import { SearchableSelect } from '../../components/SearchableSelect/SearchableSelect.tsx';
 import type { Exercise, ExerciseData } from '../../lib/types.ts';
 import { fetcher, API_BASE } from '../../lib/api.ts';
 import { SignalChart } from '../../components/SignalChart/SignalChart.tsx';
@@ -56,6 +57,8 @@ export function SessionScreen({
   backendExperimentId,
 }: SessionScreenProps) {
   const [showAbortModal, setShowAbortModal] = useState(false);
+  const [showResetModal, setShowResetModal] = useState(false);
+  const [isSimulatingDelay, setIsSimulatingDelay] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [exerciseType, setExerciseType] = useState('normal pace');
 
@@ -127,6 +130,7 @@ export function SessionScreen({
     });
     setRecordingStartedAt(null);
     setRecordingEndedAt(null);
+    setIsSimulatingDelay(false);
     setNotes('');
     setExerciseType('normal pace');
     setExerciseNumber((prev) => prev + 1);
@@ -151,6 +155,7 @@ export function SessionScreen({
     setIsRecording(false);
     setRecordingStartedAt(null);
     setRecordingEndedAt(null);
+    setIsSimulatingDelay(false);
     onReset();
   };
   return (
@@ -158,15 +163,18 @@ export function SessionScreen({
       <SurfaceCard>
         <div className="type-field">
           <label className="type-label" htmlFor="exercise-type">Exercise Type</label>
-          <select
+          <SearchableSelect
             id="exercise-type"
             value={exerciseType}
-            onChange={(e) => setExerciseType(e.target.value)}
-          >
-            <option value="normal pace">Normal pace</option>
-            <option value="large steps">Large steps</option>
-            <option value="very large steps">Very large steps</option>
-          </select>
+            onChange={(val) => setExerciseType(val)}
+            options={[
+              { value: 'normal pace', label: 'Normal pace' },
+              { value: 'large steps', label: 'Large steps' },
+              { value: 'very large steps', label: 'Very large steps' },
+            ]}
+            allowCustom={true}
+            placeholder="Select, search or type custom exercise type..."
+          />
         </div>
 
         <div className="notes-field">
@@ -174,7 +182,7 @@ export function SessionScreen({
           <textarea
             id="session-notes"
             className="notes-textarea"
-            placeholder="Add any observations or annotations here before you start recording…"
+            placeholder="Add any observations or annotations here before you start the exercise…"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
           />
@@ -190,13 +198,13 @@ export function SessionScreen({
               </span>
             </span>
             <span className="status-text">
-              {isRecording ? 'Recording Active' : 'Standby'}
+              {isRecording ? 'Exercise Active' : 'Standby'}
             </span>
           </div>
         </div>
 
         <div className="session-graph-container">
-          {isRecording || !recordingStartedAt || !hasData || !signalData ? (
+          {isRecording || !recordingStartedAt || !hasData || !signalData || isSimulatingDelay ? (
             <div className="session-graph-processing">
               <div className="processing-spinner"></div>
               {isRecording && (
@@ -206,10 +214,10 @@ export function SessionScreen({
               )}
               <p className="processing-text">
                 {isRecording
-                  ? 'Recording in progress...'
+                  ? 'Exercise in progress...'
                   : !recordingStartedAt
-                  ? 'Waiting for recording to start...'
-                  : 'Data is processing on backend...'}
+                    ? 'Waiting for exercise to start...'
+                    : 'Data is processing on backend...'}
               </p>
             </div>
           ) : (
@@ -268,62 +276,104 @@ export function SessionScreen({
         <div className="session-controls-wrapper">
           {/* Recording Controls */}
           <div className="recording-controls">
-            <Button
-              onClick={async () => {
-                setIsRecording(true);
-                setRecordingStartedAt(new Date().toISOString());
-                setRecordingEndedAt(null);
-                if (onStartRecording) {
-                  await onStartRecording({ notes, type: exerciseType });
-                }
-              }}
-              disabled={isRecording || !!recordingStartedAt}
-              variant="secondary"
-              className="px-6 py-3">
-
-              <Play className="w-5 h-5" />
-              Start Recording
+            <Button onClick={() => setShowResetModal(true)} disabled={!recordingStartedAt || isSimulatingDelay} variant="destructive" className="px-6 py-3">
+              Restart Exercise
             </Button>
-            <Button
-              onClick={async () => {
-                setIsRecording(false);
-                setRecordingEndedAt(new Date().toISOString());
-                if (onStopRecording) {
-                  await onStopRecording();
-                }
-              }}
-              disabled={!isRecording}
-              variant="soft"
-              className="px-6 py-3">
-
-              <Square className="w-5 h-5" />
-              Stop Recording
-            </Button>
-            <Button onClick={handleReset} variant="outline" className="px-6 py-3">
-              Restart Recording
-            </Button>
+            <div className="recording-controls-right">
+              <Button onClick={handleNext} disabled={isRecording || !recordingStartedAt || isSimulatingDelay} variant="outline" className="px-6 py-3">
+                Next Exercise
+              </Button>
+              {!recordingStartedAt || isRecording ? (
+                <Button
+                  onClick={async () => {
+                    if (isRecording) {
+                      setIsRecording(false);
+                      setRecordingEndedAt(new Date().toISOString());
+                      setIsSimulatingDelay(true);
+                      setTimeout(() => {
+                        setIsSimulatingDelay(false);
+                      }, 3000);
+                      if (onStopRecording) {
+                        await onStopRecording();
+                      }
+                    } else {
+                      setIsRecording(true);
+                      setRecordingStartedAt(new Date().toISOString());
+                      setRecordingEndedAt(null);
+                      setIsSimulatingDelay(false);
+                      if (onStartRecording) {
+                        await onStartRecording({ notes, type: exerciseType });
+                      }
+                    }
+                  }}
+                  variant={isRecording ? 'secondary' : 'primary'}
+                  className="recording-action-btn px-6 py-3"
+                >
+                  {isRecording ? <Square className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                  {isRecording ? 'Stop Exercise' : 'Start Exercise'}
+                </Button>
+              ) : (
+                <Button disabled variant="soft" className="recording-action-btn px-6 py-3">
+                  <Check className="w-5 h-5" />
+                  Completed
+                </Button>
+              )}
+            </div>
           </div>
-
+ 
           {/* Navigation Controls */}
           <div className="navigation-controls">
-            <div className="navigation-right">
-              <Button
-                onClick={() => setShowAbortModal(true)}
-                variant="outline"
-                size="md">
-
-                Abort Experiment
-              </Button>
-              <Button onClick={handleNext} disabled={isRecording || !recordingStartedAt} variant="outline" size="md">
-                Next
-              </Button>
-              <Button onClick={handleComplete} disabled={isRecording || (!recordingStartedAt && exercises.length === 0)} variant="primary" size="md">
-                Complete Experiment
-              </Button>
-            </div>
+            <Button
+              onClick={() => setShowAbortModal(true)}
+              variant="destructive"
+              size="md">
+ 
+              Abort Experiment
+            </Button>
+            <Button onClick={handleComplete} disabled={isRecording || (!recordingStartedAt && exercises.length === 0)} variant="primary" size="md">
+              Complete Experiment
+            </Button>
           </div>
         </div>
       </SurfaceCard>
+ 
+      {exercises.length > 0 && (
+        <SurfaceCard className="completed-exercises-card" padding="p-6">
+          <h3 className="completed-exercises-title">
+            Completed Exercises ({exercises.length})
+          </h3>
+          <div className="completed-exercises-grid">
+            {exercises.map((ex) => {
+              const start = ex.recordingStartedAt ? new Date(ex.recordingStartedAt).getTime() : 0;
+              const end = ex.recordingEndedAt ? new Date(ex.recordingEndedAt).getTime() : 0;
+              const durationSec = Math.max(0, Math.floor((end - start) / 1000));
+              return (
+                <div
+                  key={ex.id}
+                  className="completed-exercise-item"
+                >
+                  <div className="completed-exercise-left">
+                    <span className="completed-exercise-badge">
+                      Ex #{ex.properties?.exerciseNumber || '—'}
+                    </span>
+                    <span className="completed-exercise-type">
+                      {ex.properties?.type || 'normal pace'}
+                    </span>
+                    {ex.properties?.notes && (
+                      <span className="completed-exercise-notes">
+                        {ex.properties.notes}
+                      </span>
+                    )}
+                  </div>
+                  <div className="completed-exercise-right">
+                    <span>{formatTime(durationSec)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SurfaceCard>
+      )}
 
       <ConfirmModal
         isOpen={showAbortModal}
@@ -333,6 +383,17 @@ export function SessionScreen({
         onConfirm={onAbort}
         onCancel={() => setShowAbortModal(false)}
       />
-    </div>);
 
+      <ConfirmModal
+        isOpen={showResetModal}
+        title="Restart Exercise?"
+        message="Are you sure you want to restart the current exercise? This will discard any data recorded so far for this exercise."
+        confirmLabel="Yes, Restart"
+        onConfirm={() => {
+          setShowResetModal(false);
+          handleReset();
+        }}
+        onCancel={() => setShowResetModal(false)}
+      />
+    </div>);
 }

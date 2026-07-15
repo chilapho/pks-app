@@ -2,12 +2,13 @@ import { useLocation } from 'wouter';
 import './Sidebar.css';
 
 interface SidebarProps {
+    username?: string;
     onLogout: () => void;
     onNavigateNew: () => void;
     onNavigateList: () => void;
 }
 
-export function Sidebar({ onLogout, onNavigateNew, onNavigateList }: SidebarProps) {
+export function Sidebar({ username, onLogout, onNavigateNew, onNavigateList }: SidebarProps) {
     const [location] = useLocation();
 
     const isNewActive = ['/profile', '/briefing', '/session', '/debriefing'].includes(location);
@@ -15,7 +16,7 @@ export function Sidebar({ onLogout, onNavigateNew, onNavigateList }: SidebarProp
 
     return (
         <aside className="sidebar-container">
-            <div className="sidebar-header">Experiments</div>
+            <div className="sidebar-header">PKS App</div>
             <nav className="sidebar-nav">
                 <button
                     className={`sidebar-nav-item ${isNewActive ? 'active' : ''}`}
@@ -37,9 +38,15 @@ export function Sidebar({ onLogout, onNavigateNew, onNavigateList }: SidebarProp
                 </button>
             </nav>
 
-            <button className="sidebar-logout" onClick={onLogout}>
-                Logout
-            </button>
+            <div className="sidebar-footer">
+                <div className="sidebar-user">
+                    <span className="user-label">Signed in as</span>
+                    <span className="user-name">{username || 'Guest'}</span>
+                </div>
+                <button className="sidebar-logout" onClick={onLogout}>
+                    Logout
+                </button>
+            </div>
         </aside>
     );
 }

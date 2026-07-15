@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
-import { FormField, TextInput, SelectInput } from '../../components/FormField/FormField.tsx';
+import { FormField, TextInput } from '../../components/FormField/FormField.tsx';
+import { SearchableSelect } from '../../components/SearchableSelect/SearchableSelect.tsx';
 import { ScriptPanel } from '../../components/ScriptPanel/ScriptPanel.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import type { ExperimentInput } from '../../lib/types.ts';
@@ -157,25 +158,26 @@ export function ProfileConsentScreen({
             />
           </FormField>
           <FormField label="Gender" error={genderError}>
-            <SelectInput
+            <SearchableSelect
               value={profile.properties?.gender || ''}
-              onChange={(e) => {
+              onChange={(val) => {
                 setProfile(prev => ({
                   ...prev,
                   properties: {
                     ...prev.properties,
-                    gender: e.target.value
+                    gender: val
                   }
                 }));
                 setGenderError('');
               }}
-            >
-              <option value="">Select...</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="prefer-not">Prefer not to say</option>
-            </SelectInput>
+              options={[
+                { value: 'male', label: 'Male' },
+                { value: 'female', label: 'Female' },
+                { value: 'other', label: 'Other' },
+                { value: 'prefer-not', label: 'Prefer not to say' },
+              ]}
+              placeholder="Select or search gender..."
+            />
           </FormField>
           <FormField label="Height (cm)" error={heightError}>
             <TextInput
@@ -204,34 +206,48 @@ export function ProfileConsentScreen({
             />
           </FormField>
           <FormField label="Status" error={statusError}>
-            <SelectInput
+            <SearchableSelect
               value={profile.properties?.status || ''}
+              onChange={(val) => {
+                setProfile(prev => ({
+                  ...prev,
+                  properties: {
+                    ...prev.properties,
+                    status: val
+                  }
+                }));
+                setStatusError('');
+              }}
+              options={[
+                { value: 'healthy', label: 'Healthy' },
+                { value: 'pd', label: 'PD' },
+              ]}
+              placeholder="Select or search status..."
+            />
+          </FormField>
+        </div>
+        <div className="notes-textarea-wrapper">
+          <FormField label="Notes and annotations (Experiment Level)">
+            <textarea
+              className="notes-textarea"
+              placeholder="Add any initial comments, setup notes, or participant observations here..."
+              value={profile.properties?.notes || ''}
               onChange={(e) => {
                 setProfile(prev => ({
                   ...prev,
                   properties: {
                     ...prev.properties,
-                    status: e.target.value
+                    notes: e.target.value
                   }
                 }));
-                setStatusError('');
               }}
-            >
-              <option value="">Select...</option>
-              <option value="healthy">Healthy</option>
-              <option value="pd">PD</option>
-            </SelectInput>
+            />
           </FormField>
         </div>
       </SurfaceCard>
 
       <SurfaceCard className="privacy-section">
-        <h2
-          className="section-title"
-          style={{
-            marginBottom: '1rem'
-          }}>
-
+        <h2 className="section-title">
           Data Privacy
         </h2>
 
@@ -268,13 +284,13 @@ export function ProfileConsentScreen({
             post-experiment.
           </p>
           <p>
-            By checking the box below, you acknowledge that you have read,
-            understood, and agree to these terms.
+            <strong>By checking the box below, you acknowledge that you have read,
+            understood, and agree to these terms.</strong>
           </p>
         </ScriptPanel>
 
-        <div className="privacy-footer" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '0.75rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+        <div className="privacy-footer">
+          <div className="privacy-footer-row">
             <label className="checkbox-label">
               <input
                 type="checkbox"
@@ -298,7 +314,7 @@ export function ProfileConsentScreen({
               {backendExperimentId ? 'Update Experiment' : 'Introduction'}
             </Button>
           </div>
-          {consentError && <p className="form-error" style={{ margin: 0 }}>{consentError}</p>}
+          {consentError && <p className="form-error privacy-consent-error">{consentError}</p>}
         </div>
       </SurfaceCard>
     </div>);

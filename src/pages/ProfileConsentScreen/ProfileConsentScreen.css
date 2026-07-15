@@ -20,26 +20,63 @@
   margin-top: 0;
   margin-bottom: 1.5rem;
 }
-.profile-grid {
+.profile-consent-container .profile-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 1.5rem;
 }
 @media (min-width: 768px) {
-  .profile-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .profile-consent-container .profile-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .privacy-section {
   display: flex;
   flex-direction: column;
-  height: 400px;
+  height: 520px;
 }
 .privacy-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
   margin-top: auto;
+}
+.privacy-footer-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+}
+.privacy-consent-error {
+  margin: 0;
+}
+.privacy-section .section-title {
+  margin-bottom: 1rem;
+}
+.notes-textarea-wrapper {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--color-cream);
+  padding-top: 1.5rem;
+}
+.notes-textarea {
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-cream);
+  background-color: white;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+  transition: box-shadow 0.2s;
+}
+.notes-textarea:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brown);
 }
 .checkbox-label {
   display: flex;

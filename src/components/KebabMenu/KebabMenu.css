@@ -1,0 +1,65 @@
+/* Kebab Menu Styles */
+.kebab-menu-wrapper {
+  position: relative;
+}
+
+.kebab-trigger-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.kebab-trigger-btn:hover {
+  background-color: var(--color-cream);
+}
+
+.kebab-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-cream);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(43, 38, 32, 0.1);
+  z-index: 100;
+  width: max-content;
+  padding: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kebab-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s;
+}
+
+.kebab-item.delete-item {
+  color: var(--destructive-text);
+}
+
+.kebab-item:hover {
+  background-color: var(--primary-hover-bg);
+  color: white;
+}
+
+.kebab-item.delete-item:hover {
+  background-color: var(--destructive-hover-bg);
+  color: white;
+}
