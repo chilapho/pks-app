@@ -28,7 +28,7 @@
   justify-content: center;
   margin-bottom: 1.5rem;
   border: 4px solid white;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(var(--color-text-primary-rgb), 0.05);
 }
 .login-logo-text {
   color: var(--color-text-secondary);
@@ -69,13 +69,14 @@
   top: 0;
   left: 0;
   right: 0;
-  background-color: #dc2626; /* Vibrant solid red warning color */
-  color: white;
+  background-color: var(--color-pink-light);
+  color: var(--color-destructive);
+  border-bottom: 2px solid var(--color-destructive);
   padding: 0.875rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 6px -1px rgba(var(--color-text-primary-rgb), 0.1), 0 2px 4px -1px rgba(var(--color-text-primary-rgb), 0.06);
   z-index: 1000;
   animation: slideDown 0.25s ease-out;
   box-sizing: border-box;
@@ -93,7 +94,7 @@
   border: none;
   font-size: 1.5rem;
   font-weight: 700;
-  color: white;
+  color: inherit;
   cursor: pointer;
   opacity: 0.8;
   transition: opacity 0.2s;

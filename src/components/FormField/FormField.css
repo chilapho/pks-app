@@ -58,16 +58,16 @@
 }
 
 .has-error .form-control {
-  border-color: #c0392b;
-  box-shadow: 0 0 0 1px #c0392b;
+  border-color: var(--color-error-dark);
+  box-shadow: 0 0 0 1px var(--color-error-dark);
 }
 
 .has-error .form-control:focus {
-  box-shadow: 0 0 0 2px #c0392b;
+  box-shadow: 0 0 0 2px var(--color-error-dark);
 }
 
 .form-error {
   margin: 0.375rem 0 0;
   font-size: 0.8rem;
-  color: #c0392b;
+  color: var(--color-error-dark);
 }

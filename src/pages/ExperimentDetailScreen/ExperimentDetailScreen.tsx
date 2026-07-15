@@ -115,28 +115,28 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
         </button>
       </div>
 
-      {/* Main Title & Action header */}
-      <div className="detail-header-row">
-        <h1 className="detail-title">Experiment: {patientLabel}</h1>
-        <KebabMenu
-          items={[
-            {
-              label: 'Export experiment',
-              icon: <Download className="w-4 h-4" />,
-              onClick: () => handleExport('experiment', patientLabel),
-            },
-            {
-              label: 'Delete experiment',
-              icon: <Trash2 className="w-4 h-4" />,
-              onClick: () => setShowDeleteModal(true),
-              variant: 'danger',
-            },
-          ]}
-        />
-      </div>
-
       {/* Experiment Core Metadata card */}
-      <SurfaceCard className="metadata-card" padding="p-8">
+      <SurfaceCard className="metadata-card">
+        {/* Main Title & Action header */}
+        <div className="detail-header-row">
+          <h1 className="detail-title">Experiment: {patientLabel}</h1>
+          <KebabMenu
+            items={[
+              {
+                label: 'Export experiment',
+                icon: <Download className="w-4 h-4" />,
+                onClick: () => handleExport('experiment', patientLabel),
+              },
+              {
+                label: 'Delete experiment',
+                icon: <Trash2 className="w-4 h-4" />,
+                onClick: () => setShowDeleteModal(true),
+                variant: 'danger',
+              },
+            ]}
+          />
+        </div>
+
         <div className="detail-info-grid">
           <InfoField label="Operator ID" value={operator} mono />
           <InfoField label="Date created" value={dateFormatted} />
@@ -155,11 +155,10 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
         title="Participant Profile"
         titleClassName="detail-section-title"
         className="profile-details-card"
-        padding="p-8"
       />
 
       {/* Notes and Annotations Section */}
-      <SurfaceCard className="notes-card" padding="p-8">
+      <SurfaceCard className="notes-card">
         <h2 className="detail-section-title">Notes and Annotations</h2>
         <div className="notes-box">
           <p className="notes-content">
@@ -229,7 +228,7 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
                             onClick={() => setLocation(`/experiments/${experimentId}/exercises/${ex.id}`)}
                             className="patient-link-btn"
                           >
-                            Exercise {exNum}
+                            Exercise #{exNum}
                           </button>
                         </td>
                         <td>{startTime}</td>

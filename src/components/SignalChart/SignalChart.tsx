@@ -63,7 +63,7 @@ export function SignalChart({
           <LineChart syncId={syncId} data={data} margin={CHART_MARGIN}>
             <CartesianGrid strokeDasharray="3 3" stroke="#F5EFE6" />
             <XAxis dataKey="index" stroke="#9B9590" fontSize={11} tickLine={false} />
-            <YAxis stroke="#9B9590" fontSize={11} tickLine={false} unit={yUnit} />
+            <YAxis width={66} stroke="#9B9590" fontSize={11} tickLine={false} unit={yUnit} />
             <Tooltip />
             {showLegend && <Legend verticalAlign="top" height={36} />}
             {lines.map((line, idx) => (
@@ -96,7 +96,7 @@ export function SignalChart({
 
   if (useCard) {
     return (
-      <SurfaceCard className={`chart-wrapper-card ${className}`} padding="p-6">
+      <SurfaceCard className={`chart-wrapper-card ${className}`}>
         {inner}
       </SurfaceCard>
     );

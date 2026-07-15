@@ -150,33 +150,37 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
       </div>
 
       {/* Header Info Section */}
-      <div className="detail-header-card">
-        <div className="header-info-left">
-          <div className="experiment-badge">Experiment ID: {experiment.patientNumber || experimentId.slice(0, 8)}</div>
-          <h1 className="detail-title">Exercise: {exerciseNumber}</h1>
-          <div className="tags-container">
-            <Tag className="w-4 h-4 text-muted" />
-            <span className="tags-label">Exercise Type:</span>
-            <span className="tags-value capitalize">{exerciseType}</span>
+      <SurfaceCard className="metadata-card">
+        <div className="detail-title-wrapper">
+          <div className="detail-title-left">
+            <div className="experiment-badge">Experiment ID: {experiment.patientNumber || experimentId.slice(0, 8)}</div>
+            <h1 className="detail-title">Exercise #{exerciseNumber}</h1>
+          </div>
+          <div className="kebab-menu-wrapper">
+            <KebabMenu
+              items={[
+                {
+                  label: 'Export Exercise',
+                  icon: <Download className="w-4 h-4" />,
+                  onClick: handleExport,
+                  disabled: isExporting,
+                },
+                {
+                  label: 'Delete Exercise',
+                  icon: <Trash2 className="w-4 h-4" />,
+                  onClick: () => setShowDeleteModal(true),
+                  variant: 'danger',
+                },
+              ]}
+            />
           </div>
         </div>
-        <KebabMenu
-          items={[
-            {
-              label: 'Export Exercise',
-              icon: <Download className="w-4 h-4" />,
-              onClick: handleExport,
-              disabled: isExporting,
-            },
-            {
-              label: 'Delete Exercise',
-              icon: <Trash2 className="w-4 h-4" />,
-              onClick: () => setShowDeleteModal(true),
-              variant: 'danger',
-            },
-          ]}
-        />
-      </div>
+        <div className="tags-container">
+          <Tag className="w-4 h-4 text-muted" />
+          <span className="tags-label">Exercise Type:</span>
+          <span className="tags-value capitalize">{exerciseType}</span>
+        </div>
+      </SurfaceCard>
 
       {/* Candidate Profile Section */}
       <ParticipantProfileCard

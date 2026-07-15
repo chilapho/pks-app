@@ -104,6 +104,6 @@
 }
 
 .sidebar-logout:hover {
-  color: #c0392b;
-  background-color: rgba(192, 57, 43, 0.08);
+  color: var(--color-error-dark);
+  background-color: rgba(var(--color-error-dark-rgb), 0.08);
 }

@@ -1,6 +1,13 @@
 @keyframes pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .experiment-list-container {
@@ -21,7 +28,7 @@
 }
 
 .list-title {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
@@ -93,7 +100,8 @@
 }
 
 .experiments-table tbody tr:hover {
-  background-color: rgba(235, 227, 196, 0.2); /* very light tint of cream */
+  background-color: rgba(var(--color-cream-rgb), 0.2);
+  /* very light tint of cream */
 }
 
 /* Text states */
@@ -143,27 +151,29 @@
 }
 
 .badge-active {
-  background-color: rgba(143, 164, 130, 0.15); /* sage/15 */
+  background-color: rgba(var(--color-sage-rgb), 0.15);
+  /* sage/15 */
   color: var(--color-sage-dark);
-  border-color: rgba(143, 164, 130, 0.3);
+  border-color: rgba(var(--color-sage-rgb), 0.3);
 }
 
 .badge-pending {
-  background-color: rgba(107, 74, 34, 0.08); /* brown/8 */
+  background-color: rgba(var(--color-brown-rgb), 0.08);
+  /* brown/8 */
   color: var(--color-brown);
-  border-color: rgba(107, 74, 34, 0.18);
+  border-color: rgba(var(--color-brown-rgb), 0.18);
 }
 
 .badge-cleared {
-  background-color: rgba(183, 196, 168, 0.25);
-  color: #556c46;
-  border-color: rgba(143, 164, 130, 0.4);
+  background-color: rgba(var(--color-sage-light-rgb), 0.25);
+  color: var(--color-sage-text);
+  border-color: rgba(var(--color-sage-rgb), 0.4);
 }
 
 .badge-unknown {
-  background-color: #f3f4f6;
-  color: #6b7280;
-  border-color: #e5e7eb;
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-500);
+  border-color: var(--color-gray-200);
 }
 
 /* Action button */
@@ -186,8 +196,9 @@
 }
 
 .delete-row-btn:hover {
-  color: #dc2626; /* clear red alert for delete */
-  background-color: rgba(220, 38, 38, 0.08);
+  color: var(--color-destructive);
+  /* clear red alert for delete */
+  background-color: rgba(var(--color-destructive-rgb), 0.08);
 }
 
 /* Loading skeleton styles */
@@ -212,9 +223,17 @@
 }
 
 /* Width utilities for skeleton loader */
-.w-1\/4 { width: 25%; }
-.w-1\/12 { width: 8.333333%; }
-.w-1\/6 { width: 16.666667%; }
+.w-1\/4 {
+  width: 25%;
+}
+
+.w-1\/12 {
+  width: 8.333333%;
+}
+
+.w-1\/6 {
+  width: 16.666667%;
+}
 
 /* Error and Empty states */
 .table-error-state,
@@ -368,5 +387,3 @@
   color: var(--color-brown-dark);
   text-decoration: none;
 }
-
-

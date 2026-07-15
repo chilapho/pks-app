@@ -9,9 +9,9 @@ export function BriefingScreen({ onNext }: BriefingScreenProps) {
   return (
     <div className="briefing-screen-container">
       <SurfaceCard className="briefing-card">
-        <h2 className="briefing-title">Briefing Script</h2>
+        <label htmlFor="briefing-script" className="briefing-title">Briefing Script</label>
 
-        <ScriptPanel variant="script">
+        <ScriptPanel variant="script" id="briefing-script">
           <p>
             Welcome to the experiment. Thank you for taking the time to participate
             today.

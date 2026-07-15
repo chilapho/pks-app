@@ -227,7 +227,7 @@ export function ProfileConsentScreen({
           </FormField>
         </div>
         <div className="notes-textarea-wrapper">
-          <FormField label="Notes and annotations (Experiment Level)">
+          <FormField label="Notes and annotations">
             <textarea
               className="notes-textarea"
               placeholder="Add any initial comments, setup notes, or participant observations here..."
@@ -285,7 +285,7 @@ export function ProfileConsentScreen({
           </p>
           <p>
             <strong>By checking the box below, you acknowledge that you have read,
-            understood, and agree to these terms.</strong>
+              understood, and agree to these terms.</strong>
           </p>
         </ScriptPanel>
 

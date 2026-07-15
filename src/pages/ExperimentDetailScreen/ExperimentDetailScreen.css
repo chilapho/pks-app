@@ -42,8 +42,14 @@
   position: relative;
 }
 
-.detail-title {
-  font-size: 1.75rem;
+.metadata-card .detail-header-row {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-cream);
+  width: 100%;
+}
+
+.experiment-detail-container .detail-title {
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
@@ -62,6 +68,8 @@
   color: var(--color-text-primary);
   margin-top: 0;
   margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-cream);
+  padding-bottom: 0.75rem;
 }
 
 .detail-info-grid {
@@ -80,6 +88,7 @@
   .detail-info-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
   .detail-info-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -112,7 +121,7 @@
   gap: 1rem;
 }
 
-.notes-textarea {
+.experiment-detail-container .notes-textarea {
   width: 100%;
   min-height: 8rem;
   padding: 1rem;
@@ -129,7 +138,7 @@
   transition: box-shadow 0.2s, border-color 0.2s;
 }
 
-.notes-textarea:focus {
+.experiment-detail-container .notes-textarea:focus {
   border-color: transparent;
   box-shadow: 0 0 0 2px var(--color-brown);
 }
@@ -193,7 +202,7 @@
 }
 
 .exercises-table tbody tr:hover {
-  background-color: rgba(235, 227, 196, 0.2);
+  background-color: rgba(var(--color-cream-rgb), 0.2);
 }
 
 /* Action button cells */
@@ -239,7 +248,7 @@
   text-align: center;
 }
 
-.back-icon {
+.experiment-detail-container .back-icon {
   width: 2rem;
   height: 2rem;
   color: var(--color-text-secondary);
@@ -248,18 +257,18 @@
   align-self: flex-start;
 }
 
-.back-icon:hover {
+.experiment-detail-container .back-icon:hover {
   color: var(--color-brown);
 }
 
-.error-title {
+.experiment-detail-container .error-title {
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin: 0;
 }
 
-.error-description {
+.experiment-detail-container .error-description {
   color: var(--color-text-secondary);
   margin-top: -0.5rem;
   margin-bottom: 1rem;
@@ -267,27 +276,34 @@
 
 /* Skeletal loadings animation */
 @keyframes pulse {
-  0%, 100% { opacity: 0.6; }
-  50% { opacity: 1; }
+
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
-.detail-skeleton {
+.experiment-detail-container .detail-skeleton {
   background-color: var(--color-cream-light);
   border-radius: 0.75rem;
   animation: pulse 1.5s infinite ease-in-out;
 }
 
-.skeleton-header {
+.experiment-detail-container .skeleton-header {
   height: 2.5rem;
   width: 40%;
 }
 
-.skeleton-card {
+.experiment-detail-container .skeleton-card {
   height: 8rem;
   width: 100%;
 }
 
-.notes-box {
+.experiment-detail-container .notes-box {
   background-color: var(--color-cream-light);
   border: 1px dashed var(--color-cream);
   border-radius: 0.75rem;
@@ -295,7 +311,7 @@
   min-height: 4rem;
 }
 
-.notes-content {
+.experiment-detail-container .notes-content {
   font-size: 0.95rem;
   margin: 0;
   color: var(--color-text-primary);

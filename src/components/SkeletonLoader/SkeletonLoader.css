@@ -9,7 +9,7 @@
 }
 
 .skeleton-block {
-  background: linear-gradient(90deg, #F3F1EB 25%, #EBE8DE 50%, #F3F1EB 75%);
+  background: linear-gradient(90deg, var(--color-skeleton-bg) 25%, var(--color-skeleton-highlight) 50%, var(--color-skeleton-bg) 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s infinite;
   border-radius: 0.75rem;

@@ -320,14 +320,14 @@ export function SessionScreen({
               )}
             </div>
           </div>
- 
+
           {/* Navigation Controls */}
           <div className="navigation-controls">
             <Button
               onClick={() => setShowAbortModal(true)}
               variant="destructive"
               size="md">
- 
+
               Abort Experiment
             </Button>
             <Button onClick={handleComplete} disabled={isRecording || (!recordingStartedAt && exercises.length === 0)} variant="primary" size="md">
@@ -336,9 +336,9 @@ export function SessionScreen({
           </div>
         </div>
       </SurfaceCard>
- 
+
       {exercises.length > 0 && (
-        <SurfaceCard className="completed-exercises-card" padding="p-6">
+        <SurfaceCard className="completed-exercises-card" padding="p-8">
           <h3 className="completed-exercises-title">
             Completed Exercises ({exercises.length})
           </h3>

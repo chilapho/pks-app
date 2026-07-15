@@ -1,11 +1,25 @@
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
+
 @keyframes zoomIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
+
 .debriefing-screen-container {
   max-width: 100%;
   margin-left: auto;
@@ -13,23 +27,27 @@
   padding: 2rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem; /* space-y-6 */
+  gap: 1.5rem;
+  /* space-y-6 */
   animation: fadeIn 0.5s ease-in-out;
   height: calc(100vh - 120px);
   box-sizing: border-box;
 }
+
 .debriefing-card {
   display: flex;
   flex-direction: column;
   flex: 1 1 0%;
 }
+
 .debriefing-title {
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin-top: 0;
   margin-bottom: 1.5rem;
 }
+
 .debriefing-footer {
   display: flex;
   flex-direction: column;
@@ -37,14 +55,17 @@
   align-items: flex-end;
   margin-top: auto;
 }
+
 .debriefing-save-error {
   color: var(--color-brown);
   font-weight: 500;
   font-size: 0.875rem;
 }
+
 /* Success State Styles */
 .debriefing-success-container {
-  max-width: 48rem; /* max-w-3xl */
+  max-width: 48rem;
+  /* max-w-3xl */
   margin-left: auto;
   margin-right: auto;
   padding: 2rem;
@@ -52,24 +73,29 @@
   flex-direction: column;
   gap: 1.5rem;
   animation: zoomIn 0.5s ease-out;
-  margin-top: 5rem; /* mt-20 */
+  margin-top: 5rem;
+  /* mt-20 */
   box-sizing: border-box;
 }
+
 .debriefing-success-icon-wrapper {
   width: 5rem;
   height: 5rem;
-  background-color: rgba(183, 196, 168, 0.3); /* sage-light/30 */
+  background-color: rgba(var(--color-sage-light-rgb), 0.3);
+  /* sage-light/30 */
   border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 1.5rem;
 }
+
 .debriefing-success-icon {
   width: 2.5rem;
   height: 2.5rem;
   color: var(--color-sage);
 }
+
 .debriefing-success-title {
   font-size: 1.875rem;
   font-weight: 700;
@@ -77,9 +103,11 @@
   margin-top: 0;
   margin-bottom: 1rem;
 }
+
 .debriefing-success-text {
   color: var(--color-text-secondary);
   margin-top: 0;
   margin-bottom: 2rem;
-  max-width: 28rem; /* max-w-md */
+  max-width: 28rem;
+  /* max-w-md */
 }

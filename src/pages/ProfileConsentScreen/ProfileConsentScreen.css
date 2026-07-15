@@ -13,12 +13,14 @@
   animation: fadeIn 0.5s ease-in-out;
   box-sizing: border-box;
 }
-.section-title {
+.profile-consent-container .section-title {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-text-primary);
   margin-top: 0;
   margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-cream);
+  padding-bottom: 0.75rem;
 }
 .profile-consent-container .profile-grid {
   display: grid;
@@ -59,7 +61,7 @@
   border-top: 1px solid var(--color-cream);
   padding-top: 1.5rem;
 }
-.notes-textarea {
+.profile-consent-container .notes-textarea {
   width: 100%;
   min-height: 6rem;
   padding: 0.75rem 1rem;
@@ -74,7 +76,7 @@
   box-sizing: border-box;
   transition: box-shadow 0.2s;
 }
-.notes-textarea:focus {
+.profile-consent-container .notes-textarea:focus {
   outline: none;
   box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brown);
 }

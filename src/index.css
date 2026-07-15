@@ -14,6 +14,26 @@
   --color-text-muted: #9B9590;
   --color-destructive: #dc2626;
   --color-warning: #d97706;
+
+  /* RGB components for translucent rgba colors */
+  --color-brown-rgb: 107, 74, 34;
+  --color-sage-rgb: 143, 164, 130;
+  --color-sage-light-rgb: 183, 196, 168;
+  --color-cream-rgb: 235, 227, 196;
+  --color-text-primary-rgb: 43, 38, 32;
+  --color-destructive-rgb: 220, 38, 38;
+
+  /* Custom reuse colors */
+  --color-sage-text: #556c46;
+  --color-error-dark: #c0392b;
+  --color-error-dark-rgb: 192, 57, 43;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-500: #6b7280;
+  --color-skeleton-bg: #F3F1EB;
+  --color-skeleton-highlight: #EBE8DE;
+  --color-pink-light: #fff1f2;
+
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 
   /* Colors variants */

@@ -65,7 +65,7 @@
 .progress-step-circle.active {
   background-color: var(--color-brown);
   color: white;
-  box-shadow: 0 0 0 4px rgba(107, 74, 34, 0.2); /* ring-4 ring-brown/20 */
+  box-shadow: 0 0 0 4px rgba(var(--color-brown-rgb), 0.2); /* ring-4 ring-brown/20 */
 }
 .progress-step-circle.past {
   background-color: var(--color-sage);
@@ -101,7 +101,7 @@
 }
 .condition-progress-item.active {
   border-color: var(--color-brown);
-  background-color: rgba(235, 227, 196, 0.2); /* cream/20 */
+  background-color: rgba(var(--color-cream-rgb), 0.2); /* cream/20 */
 }
 .condition-progress-item.past {
   border-color: var(--color-sage);
@@ -144,5 +144,5 @@
 }
 .condition-dot.current {
   background-color: var(--color-brown);
-  box-shadow: 0 0 0 3px rgba(107, 74, 34, 0.2);
+  box-shadow: 0 0 0 3px rgba(var(--color-brown-rgb), 0.2);
 }
