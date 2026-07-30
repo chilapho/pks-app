@@ -12,67 +12,71 @@ import './RealtimeGraph.css';
 interface RealtimeGraphProps {
   isRecording: boolean
   resetSignal?: number
+  sampleRate?: number
 }
+
 interface DataPoint {
-  time: string
+  time: number
   value: number
 }
+
 export function RealtimeGraph({
   isRecording,
   resetSignal = 0,
+  sampleRate = 2,
 }: RealtimeGraphProps) {
   const [data, setData] = useState<DataPoint[]>([])
+  const [, setSampleCount] = useState<number>(0)
+
   useEffect(() => {
-    // Initialize (and reset) with flat baseline data
+    // Initialize (and reset) with flat baseline data in seconds
+    const effectiveSampleRate = sampleRate > 0 ? sampleRate : 1
     const initialData = Array.from({
       length: 20,
     }).map((_, i) => ({
-      time: i.toString(),
+      time: parseFloat((i / effectiveSampleRate).toFixed(2)),
       value: 0,
     }))
     setData(initialData)
-  }, [resetSignal])
-  useEffect(() => {
-    // Initialize with some empty/flat data
-    const initialData = Array.from({
-      length: 20
-    }).map((_, i) => ({
-      time: i.toString(),
-      value: 0
-    }));
-    setData(initialData);
-  }, []);
+    setSampleCount(19)
+  }, [resetSignal, sampleRate])
+
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isRecording) {
+      const intervalMs = Math.max(50, Math.round(1000 / (sampleRate > 0 ? sampleRate : 2)))
       interval = setInterval(() => {
-        setData((currentData) => {
-          const newData = [...currentData];
-          if (newData.length > 50) newData.shift(); // Keep last 50 points
-          // Generate a somewhat realistic looking wave
-          const time = new Date().toLocaleTimeString('en-US', {
-            hour12: false,
-            second: '2-digit',
-            minute: '2-digit'
-          });
-          const lastValue = newData[newData.length - 1]?.value || 50;
-          const randomDelta = (Math.random() - 0.5) * 15;
-          let nextValue = lastValue + randomDelta;
-          // Keep within bounds
-          if (nextValue > 95) nextValue = 95;
-          if (nextValue < 5) nextValue = 5;
-          newData.push({
-            time,
-            value: nextValue
-          });
-          return newData;
-        });
-      }, 500);
+        setSampleCount((prevCount) => {
+          const nextCount = prevCount + 1
+          const effectiveSampleRate = sampleRate > 0 ? sampleRate : 1
+          const timeInSeconds = parseFloat((nextCount / effectiveSampleRate).toFixed(2))
+
+          setData((currentData) => {
+            const newData = [...currentData]
+            if (newData.length > 50) newData.shift() // Keep last 50 points
+
+            const lastValue = newData[newData.length - 1]?.value || 50
+            const randomDelta = (Math.random() - 0.5) * 15
+            let nextValue = lastValue + randomDelta
+            if (nextValue > 95) nextValue = 95
+            if (nextValue < 5) nextValue = 5
+
+            newData.push({
+              time: timeInSeconds,
+              value: nextValue
+            })
+            return newData
+          })
+
+          return nextCount
+        })
+      }, intervalMs)
     }
     return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isRecording]);
+      if (interval) clearInterval(interval)
+    }
+  }, [isRecording, sampleRate])
+
   return (
     <div className="realtime-graph-wrapper">
       <ResponsiveContainer width="100%" height="100%">
@@ -96,8 +100,8 @@ export function RealtimeGraph({
             fontSize={12}
             tickLine={false}
             axisLine={false}
-
-            minTickGap={30} />
+            minTickGap={30}
+            tickFormatter={(val) => typeof val === 'number' ? `${val}s` : `${val}`} />
 
           <YAxis
             stroke="#9B9590"
@@ -117,5 +121,4 @@ export function RealtimeGraph({
         </LineChart>
       </ResponsiveContainer>
     </div>);
-
 }

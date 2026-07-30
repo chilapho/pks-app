@@ -10,6 +10,22 @@
   overflow-y: auto;
 }
 
+.experiment-page-footer {
+  width: 100%;
+  height: var(--footer-height);
+  background-color: var(--color-surface);
+  border-top: 1px solid var(--color-cream);
+  padding: 1rem 2rem;
+  box-sizing: border-box;
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 -4px 6px -1px rgba(var(--color-text-primary-rgb), 0.05);
+}
+
 /* Sidebar Layout Wrapper */
 .main-layout-wrapper {
   display: flex;
@@ -21,7 +37,6 @@
 .content-container {
   flex: 1 1 0%;
   display: flex;
-  flex-direction: column;
   height: 100vh;
   overflow-y: auto;
 }
@@ -30,7 +45,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;

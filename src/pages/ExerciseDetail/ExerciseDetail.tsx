@@ -11,17 +11,19 @@ import { KebabMenu } from '../../components/KebabMenu/KebabMenu.tsx';
 import { ParticipantProfileCard } from '../../components/ParticipantProfileCard/ParticipantProfileCard.tsx';
 import { SignalChart } from '../../components/SignalChart/SignalChart.tsx';
 import { ConfirmModal } from '../../components/ConfirmModal/ConfirmModal.tsx';
-import './ExerciseDetailScreen.css';
+import './ExerciseDetail.css';
 
-interface ExerciseDetailScreenProps {
+interface ExerciseDetailProps {
   experimentId: string;
   exerciseId: string;
 }
 
-export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetailScreenProps) {
+export function ExerciseDetail({ experimentId, exerciseId }: ExerciseDetailProps) {
   const [, setLocation] = useLocation();
   const [isExporting, setIsExporting] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showAverage, setShowAverage] = useState<boolean>(true);
+  const [showMedian, setShowMedian] = useState<boolean>(true);
 
   // 1. Fetch Experiment Details (for candidate profile)
   const {
@@ -108,29 +110,40 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
     );
   }
 
-  // Pre-process recharts data points:
+  // Pre-process recharts data points using sampleRate from each data set of ExerciseData:
   // 1. Volume (Sound Pressure)
   const soundPressureValues = signalData.soundPressure?.values || [];
+  const soundPressureSampleRate = signalData.soundPressure?.sampleRate || 1;
   const volumeChartData = soundPressureValues.map((v, i) => ({
+    time: parseFloat((i / soundPressureSampleRate).toFixed(2)),
     index: i,
     volume: parseFloat(v.toFixed(2)),
   }));
 
   // 2. Mouth Opening (Vertical vs Horizontal)
   const mouthOpeningValues = signalData.mouthOpening?.values || [];
+  const mouthOpeningSampleRate = signalData.mouthOpening?.sampleRate || 1;
   const mouthChartData = mouthOpeningValues.map(([vertical, horizontal], i) => ({
+    time: parseFloat((i / mouthOpeningSampleRate).toFixed(2)),
     index: i,
     vertical: parseFloat(vertical.toFixed(3)),
     horizontal: parseFloat(horizontal.toFixed(3)),
   }));
 
-
-
   // 4. Foot Speed
   const speedValues = signalData.footSpeed?.values || [];
+  const speedSampleRate = signalData.footSpeed?.sampleRate || 1;
   const speedChartData = speedValues.map((speed, i) => ({
+    time: parseFloat((i / speedSampleRate).toFixed(2)),
     index: i,
     speed: parseFloat(speed.toFixed(2)),
+  }));
+
+  // 5. Step Lengths (from aggregates)
+  const stepLengthsValues = signalData.aggregates?.stepLengths?.values || [];
+  const stepLengthsChartData = stepLengthsValues.map((len, i) => ({
+    step: i + 1,
+    length: parseFloat(len.toFixed(2)),
   }));
 
   const exerciseType = currentExercise.properties?.type || currentExercise.properties?.tags || 'normal pace';
@@ -201,6 +214,32 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
         </div>
       </SurfaceCard>
 
+      {/* Chart Display Controls */}
+      <SurfaceCard className="chart-controls-card" padding="p-6">
+        <div className="chart-controls-row">
+          <span className="controls-label">Reference Lines:</span>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={showAverage}
+              onChange={(e) => setShowAverage(e.target.checked)}
+              className="checkbox-input"
+            />
+            <span className="checkbox-text">Show Average (Avg)</span>
+          </label>
+
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={showMedian}
+              onChange={(e) => setShowMedian(e.target.checked)}
+              className="checkbox-input"
+            />
+            <span className="checkbox-text">Show Median (Med)</span>
+          </label>
+        </div>
+      </SurfaceCard>
+
       {/* Charts Grid */}
       <div className="charts-grid">
         {/* Chart 1: Mouth Opening */}
@@ -215,8 +254,10 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
             { dataKey: 'horizontal', stroke: '#6b4a22', name: 'Horizontal' }
           ]}
           refLines={[
-            ...(signalData.aggregates?.averages?.mouthOpeningVertical !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningVertical, stroke: '#8fa482', label: 'Avg Vert' } as const] : []),
-            ...(signalData.aggregates?.averages?.mouthOpeningHorizontal !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningHorizontal, stroke: '#6b4a22', label: 'Avg Horiz', position: 'insideBottomLeft' as const }] : [])
+            ...(showAverage && signalData.aggregates?.averages?.mouthOpeningVertical !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningVertical, stroke: '#8fa482', label: 'Avg Vertical', strokeDasharray: '6 3' } as const] : []),
+            ...(showAverage && signalData.aggregates?.averages?.mouthOpeningHorizontal !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningHorizontal, stroke: '#6b4a22', label: 'Avg Horizontal', position: 'insideBottomLeft' as const, strokeDasharray: '6 3' }] : []),
+            ...(showMedian && signalData.aggregates?.medians?.mouthOpeningVertical !== undefined ? [{ y: signalData.aggregates.medians.mouthOpeningVertical, stroke: '#8fa482', label: 'Med Vertical', strokeDasharray: '2 2' } as const] : []),
+            ...(showMedian && signalData.aggregates?.medians?.mouthOpeningHorizontal !== undefined ? [{ y: signalData.aggregates.medians.mouthOpeningHorizontal, stroke: '#6b4a22', label: 'Med Horizontal', position: 'insideBottomLeft' as const, strokeDasharray: '2 2' }] : []),
           ]}
         />
 
@@ -231,8 +272,8 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
             { dataKey: 'volume', stroke: '#8fa482', name: 'Volume' }
           ]}
           refLines={[
-            ...(signalData.aggregates?.averages?.soundPressure !== undefined ? [{ y: signalData.aggregates.averages.soundPressure, stroke: '#6b4a22', label: 'Avg' } as const] : []),
-            ...(signalData.aggregates?.medians?.soundPressure !== undefined ? [{ y: signalData.aggregates.medians.soundPressure, stroke: '#8fa482', label: 'Med', position: 'insideBottomLeft' as const }] : [])
+            ...(showAverage && signalData.aggregates?.averages?.soundPressure !== undefined ? [{ y: signalData.aggregates.averages.soundPressure, stroke: '#6b4a22', label: 'Avg', strokeDasharray: '6 3' } as const] : []),
+            ...(showMedian && signalData.aggregates?.medians?.soundPressure !== undefined ? [{ y: signalData.aggregates.medians.soundPressure, stroke: '#8fa482', label: 'Med', position: 'insideBottomLeft' as const, strokeDasharray: '2 2' }] : [])
           ]}
         />
 
@@ -247,7 +288,26 @@ export function ExerciseDetailScreen({ experimentId, exerciseId }: ExerciseDetai
             { dataKey: 'speed', stroke: '#8fa482', name: 'Speed' }
           ]}
           refLines={[
-            ...(signalData.aggregates?.averages?.footSpeed !== undefined ? [{ y: signalData.aggregates.averages.footSpeed, stroke: '#8fa482', label: 'Avg Speed' } as const] : [])
+            ...(showAverage && signalData.aggregates?.averages?.footSpeed !== undefined ? [{ y: signalData.aggregates.averages.footSpeed, stroke: '#8fa482', label: 'Avg Speed', strokeDasharray: '6 3' } as const] : []),
+            ...(showMedian && signalData.aggregates?.medians?.footSpeed !== undefined ? [{ y: signalData.aggregates.medians.footSpeed, stroke: '#6b4a22', label: 'Med Speed', position: 'insideBottomLeft' as const, strokeDasharray: '2 2' }] : [])
+          ]}
+        />
+
+        {/* Chart 4: Step Lengths (Unsynced Bar Chart) */}
+        <SignalChart
+          title="Step Lengths"
+          chartType="bar"
+          data={stepLengthsChartData}
+          height={260}
+          xAxisKey="step"
+          xAxisFormatter={(val) => `Step ${val}`}
+          yUnit={` ${signalData.aggregates?.stepLengths?.unit || 'cm'}`}
+          lines={[
+            { dataKey: 'length', stroke: '#6b4a22', fill: '#8fa482', name: 'Step Length' }
+          ]}
+          refLines={[
+            ...(showAverage && signalData.aggregates?.averages?.stepLength !== undefined ? [{ y: signalData.aggregates.averages.stepLength, stroke: '#8fa482', label: 'Avg Step', strokeDasharray: '6 3' } as const] : []),
+            ...(showMedian && signalData.aggregates?.medians?.stepLength !== undefined ? [{ y: signalData.aggregates.medians.stepLength, stroke: '#6b4a22', label: 'Med Step', position: 'insideBottomLeft' as const, strokeDasharray: '2 2' }] : [])
           ]}
         />
       </div>

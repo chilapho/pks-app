@@ -1,107 +1,111 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { FormField, TextInput } from '../../components/FormField/FormField.tsx';
 import { SearchableSelect } from '../../components/SearchableSelect/SearchableSelect.tsx';
 import { ScriptPanel } from '../../components/ScriptPanel/ScriptPanel.tsx';
-import { Button } from '../../components/Button/Button.tsx';
 import type { ExperimentInput } from '../../lib/types.ts';
-import './ProfileConsentScreen.css';
+import './ProfileConsent.css';
 
-interface ProfileConsentScreenProps {
+interface ProfileConsentProps {
   profile: ExperimentInput;
   setProfile: React.Dispatch<React.SetStateAction<ExperimentInput>>;
   agreed: boolean;
   setAgreed: React.Dispatch<React.SetStateAction<boolean>>;
   onNext: (profile: ExperimentInput) => void;
   backendExperimentId?: string | null;
+  submitRef?: React.MutableRefObject<(() => void) | null>;
 }
 
-export function ProfileConsentScreen({
+export function ProfileConsent({
   profile,
   setProfile,
   agreed,
   setAgreed,
   onNext,
-  backendExperimentId,
-}: ProfileConsentScreenProps) {
-  const [heightError, setHeightError] = useState('');
-  const [weightError, setWeightError] = useState('');
+  backendExperimentId: _,
+  submitRef,
+}: ProfileConsentProps) {
+  const [heightWarning, setHeightWarning] = useState('');
+  const [weightWarning, setWeightWarning] = useState('');
 
   const validateHeight = (value: number | '' | null | undefined) => {
     if (value === '' || value === null || value === undefined) return '';
-    if (value < 50 || value > 250) return 'Height must be between 50 and 250 cm.';
+    if (value < 50 || value > 250) return 'Height should be between 50 and 250 cm.';
     return '';
   };
 
   const validateWeight = (value: number | '' | null | undefined) => {
     if (value === '' || value === null || value === undefined) return '';
-    if (value < 20 || value > 300) return 'Weight must be between 20 and 300 kg.';
+    if (value < 20 || value > 300) return 'Weight should be between 20 and 300 kg.';
     return '';
   };
 
-  const [patientNumberError, setPatientNumberError] = useState('');
-  const [dateOfBirthError, setDateOfBirthError] = useState('');
-  const [genderError, setGenderError] = useState('');
-  const [statusError, setStatusError] = useState('');
+  const validateDateOfBirth = (dobString: string | undefined | null) => {
+    if (!dobString || dobString.trim() === '') return '';
+    const dob = new Date(dobString);
+    if (isNaN(dob.getTime())) return 'Please enter a valid date of birth.';
+    const now = new Date();
+    if (dob > now) return 'Date of birth cannot be in the future.';
+
+    const diff = now.getTime() - dob.getTime();
+    const ageDate = new Date(diff);
+    const age = Math.abs(ageDate.getUTCFullYear() - 1970);
+
+    if (age > 120) return 'Age should be 120 years or less.';
+    return '';
+  };
+
+  const [patientNumberWarning, setPatientNumberWarning] = useState('');
+  const [dateOfBirthWarning, setDateOfBirthWarning] = useState('');
+  const [genderWarning, setGenderWarning] = useState('');
+  const [statusWarning, setStatusWarning] = useState('');
   const [consentError, setConsentError] = useState('');
 
   const handleNextClick = () => {
     let hasErrors = false;
 
     if (!profile.patientNumber || profile.patientNumber === 'P-' || profile.patientNumber.trim() === '') {
-      setPatientNumberError('Patient Number is required.');
-      hasErrors = true;
+      setPatientNumberWarning('Warning: Patient Number is missing.');
     } else {
-      setPatientNumberError('');
+      setPatientNumberWarning('');
     }
 
+    const dobErr = validateDateOfBirth(profile.properties?.dateOfBirth);
     if (!profile.properties?.dateOfBirth) {
-      setDateOfBirthError('Date of birth is required.');
-      hasErrors = true;
+      setDateOfBirthWarning('Warning: Date of birth is missing.');
+    } else if (dobErr) {
+      setDateOfBirthWarning(dobErr);
     } else {
-      setDateOfBirthError('');
+      setDateOfBirthWarning('');
     }
 
     if (!profile.properties?.gender) {
-      setGenderError('Gender is required.');
-      hasErrors = true;
+      setGenderWarning('Warning: Gender is missing.');
     } else {
-      setGenderError('');
+      setGenderWarning('');
     }
 
     if (profile.height === null || profile.height === undefined) {
-      setHeightError('Height is required.');
-      hasErrors = true;
+      setHeightWarning('Warning: Height is missing.');
     } else {
-      const hError = validateHeight(profile.height);
-      if (hError) {
-        setHeightError(hError);
-        hasErrors = true;
-      } else {
-        setHeightError('');
-      }
+      const hWarning = validateHeight(profile.height);
+      setHeightWarning(hWarning);
     }
 
     if (profile.weight === null || profile.weight === undefined) {
-      setWeightError('Weight is required.');
-      hasErrors = true;
+      setWeightWarning('Warning: Weight is missing.');
     } else {
-      const wError = validateWeight(profile.weight);
-      if (wError) {
-        setWeightError(wError);
-        hasErrors = true;
-      } else {
-        setWeightError('');
-      }
+      const wWarning = validateWeight(profile.weight);
+      setWeightWarning(wWarning);
     }
 
     if (!profile.properties?.status) {
-      setStatusError('Status is required.');
-      hasErrors = true;
+      setStatusWarning('Warning: Status is missing.');
     } else {
-      setStatusError('');
+      setStatusWarning('');
     }
 
+    // Only the Data Privacy consent checkbox is strictly required
     if (!agreed) {
       setConsentError('Please agree to the Data Privacy terms.');
       hasErrors = true;
@@ -116,13 +120,22 @@ export function ProfileConsentScreen({
     onNext(profile);
   };
 
+  useEffect(() => {
+    if (submitRef) {
+      submitRef.current = handleNextClick;
+    }
+    return () => {
+      if (submitRef) submitRef.current = null;
+    };
+  });
+
   return (
     <div className="profile-consent-container">
       <SurfaceCard>
         <h2 className="section-title">Participant Profile</h2>
 
         <div className="profile-grid">
-          <FormField label="Patient Number" error={patientNumberError}>
+          <FormField label="Patient Number (5 digits maximum, e.g. P-12345)" warning={patientNumberWarning}>
             <TextInput
               type="text"
               placeholder="PT-12345"
@@ -137,11 +150,18 @@ export function ProfileConsentScreen({
                 // Max length of digit part is 5
                 if (suffix.length > 5) return;
                 setProfile(prev => ({ ...prev, patientNumber: val }));
-                setPatientNumberError('');
+                setPatientNumberWarning('');
+              }}
+              onBlur={() => {
+                if (!profile.patientNumber || profile.patientNumber === 'P-' || profile.patientNumber.trim() === '') {
+                  setPatientNumberWarning('Warning: Patient Number is missing.');
+                } else {
+                  setPatientNumberWarning('');
+                }
               }}
             />
           </FormField>
-          <FormField label="Date of birth" error={dateOfBirthError}>
+          <FormField label="Date of birth" warning={dateOfBirthWarning}>
             <TextInput
               type="date"
               value={profile.properties?.dateOfBirth || ''}
@@ -153,11 +173,21 @@ export function ProfileConsentScreen({
                     dateOfBirth: e.target.value
                   }
                 }));
-                setDateOfBirthError('');
+                setDateOfBirthWarning('');
+              }}
+              onBlur={() => {
+                const dobErr = validateDateOfBirth(profile.properties?.dateOfBirth);
+                if (!profile.properties?.dateOfBirth) {
+                  setDateOfBirthWarning('Warning: Date of birth is missing.');
+                } else if (dobErr) {
+                  setDateOfBirthWarning(dobErr);
+                } else {
+                  setDateOfBirthWarning('');
+                }
               }}
             />
           </FormField>
-          <FormField label="Gender" error={genderError}>
+          <FormField label="Gender" warning={genderWarning}>
             <SearchableSelect
               value={profile.properties?.gender || ''}
               onChange={(val) => {
@@ -168,7 +198,14 @@ export function ProfileConsentScreen({
                     gender: val
                   }
                 }));
-                setGenderError('');
+                setGenderWarning('');
+              }}
+              onBlur={() => {
+                if (!profile.properties?.gender) {
+                  setGenderWarning('Warning: Gender is missing.');
+                } else {
+                  setGenderWarning('');
+                }
               }}
               options={[
                 { value: 'male', label: 'Male' },
@@ -179,7 +216,7 @@ export function ProfileConsentScreen({
               placeholder="Select or search gender..."
             />
           </FormField>
-          <FormField label="Height (cm)" error={heightError}>
+          <FormField label="Height (cm)" warning={heightWarning}>
             <TextInput
               type="number"
               placeholder="e.g. 175"
@@ -187,12 +224,18 @@ export function ProfileConsentScreen({
               onChange={(e) => {
                 const val = e.target.value === '' ? null : Number(e.target.value);
                 setProfile(prev => ({ ...prev, height: val }));
-                setHeightError('');
+                setHeightWarning('');
               }}
-              onBlur={() => setHeightError(validateHeight(profile.height))}
+              onBlur={() => {
+                if (profile.height === null || profile.height === undefined) {
+                  setHeightWarning('Warning: Height is missing.');
+                } else {
+                  setHeightWarning(validateHeight(profile.height));
+                }
+              }}
             />
           </FormField>
-          <FormField label="Weight (kg)" error={weightError}>
+          <FormField label="Weight (kg)" warning={weightWarning}>
             <TextInput
               type="number"
               placeholder="e.g. 70"
@@ -200,12 +243,18 @@ export function ProfileConsentScreen({
               onChange={(e) => {
                 const val = e.target.value === '' ? null : Number(e.target.value);
                 setProfile(prev => ({ ...prev, weight: val }));
-                setWeightError('');
+                setWeightWarning('');
               }}
-              onBlur={() => setWeightError(validateWeight(profile.weight))}
+              onBlur={() => {
+                if (profile.weight === null || profile.weight === undefined) {
+                  setWeightWarning('Warning: Weight is missing.');
+                } else {
+                  setWeightWarning(validateWeight(profile.weight));
+                }
+              }}
             />
           </FormField>
-          <FormField label="Status" error={statusError}>
+          <FormField label="Status" warning={statusWarning}>
             <SearchableSelect
               value={profile.properties?.status || ''}
               onChange={(val) => {
@@ -216,7 +265,14 @@ export function ProfileConsentScreen({
                     status: val
                   }
                 }));
-                setStatusError('');
+                setStatusWarning('');
+              }}
+              onBlur={() => {
+                if (!profile.properties?.status) {
+                  setStatusWarning('Warning: Status is missing.');
+                } else {
+                  setStatusWarning('');
+                }
               }}
               options={[
                 { value: 'healthy', label: 'Healthy' },
@@ -305,14 +361,6 @@ export function ProfileConsentScreen({
                 I Agree to the Data Privacy terms
               </span>
             </label>
-
-            <Button
-              onClick={handleNextClick}
-              variant="primary"
-              size="md">
-
-              {backendExperimentId ? 'Update Experiment' : 'Introduction'}
-            </Button>
           </div>
           {consentError && <p className="form-error privacy-consent-error">{consentError}</p>}
         </div>

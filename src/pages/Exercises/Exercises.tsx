@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
-import { Play, Square, Check } from 'lucide-react';
+import { Play, Square, ArrowRight } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { ConfirmModal } from '../../components/ConfirmModal/ConfirmModal.tsx';
@@ -8,13 +8,11 @@ import { SearchableSelect } from '../../components/SearchableSelect/SearchableSe
 import type { Exercise, ExerciseData } from '../../lib/types.ts';
 import { fetcher, API_BASE } from '../../lib/api.ts';
 import { SignalChart } from '../../components/SignalChart/SignalChart.tsx';
-import './SessionScreen.css';
+import './Exercises.css';
 
-interface SessionScreenProps {
+interface ExercisesProps {
   graphResetSignal: number
   onNext: () => void
-  onComplete: () => void
-  onAbort: () => void
   onReset: () => void
   notes: string
   setNotes: (notes: string) => void
@@ -34,11 +32,9 @@ interface SessionScreenProps {
   backendExperimentId: string | null
 }
 
-export function SessionScreen({
+export function Exercises({
   graphResetSignal: _,
   onNext,
-  onComplete,
-  onAbort,
   onReset,
   notes,
   setNotes,
@@ -55,8 +51,7 @@ export function SessionScreen({
   setRecordingEndedAt,
   activeExerciseId,
   backendExperimentId,
-}: SessionScreenProps) {
-  const [showAbortModal, setShowAbortModal] = useState(false);
+}: ExercisesProps) {
   const [showResetModal, setShowResetModal] = useState(false);
   const [isSimulatingDelay, setIsSimulatingDelay] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -86,13 +81,13 @@ export function SessionScreen({
   };
 
   // Poll exercises list when recording has stopped to wait for hasData to be true
-  const { data: sessionExercises } = useSWR<Exercise[]>(
+  const { data: exerciseList } = useSWR<Exercise[]>(
     backendExperimentId && !isRecording && recordingStartedAt ? `${API_BASE}/experiments/${backendExperimentId}/exercises` : null,
     fetcher,
     { refreshInterval: 1000 }
   );
 
-  const activeExerciseOnBackend = sessionExercises?.find(ex => ex.id === activeExerciseId);
+  const activeExerciseOnBackend = exerciseList?.find(ex => ex.id === activeExerciseId);
   const hasData = activeExerciseOnBackend?.hasData === true;
 
   const { data: signalData } = useSWR<ExerciseData>(
@@ -100,24 +95,36 @@ export function SessionScreen({
     fetcher
   );
 
-  // Process data points for charts
+  // Process data points for charts using sampleRate in each data set of ExerciseData
   const mouthOpeningValues = signalData?.mouthOpening?.values || [];
+  const mouthSampleRate = signalData?.mouthOpening?.sampleRate || 1;
   const mouthChartData = mouthOpeningValues.map(([vertical, horizontal], i) => ({
+    time: parseFloat((i / mouthSampleRate).toFixed(2)),
     index: i,
     vertical: parseFloat(vertical.toFixed(3)),
     horizontal: parseFloat(horizontal.toFixed(3)),
   }));
 
   const soundPressureValues = signalData?.soundPressure?.values || [];
+  const soundPressureSampleRate = signalData?.soundPressure?.sampleRate || 1;
   const volumeChartData = soundPressureValues.map((v, i) => ({
+    time: parseFloat((i / soundPressureSampleRate).toFixed(2)),
     index: i,
     volume: parseFloat(v.toFixed(2)),
   }));
 
   const speedValues = signalData?.footSpeed?.values || [];
+  const speedSampleRate = signalData?.footSpeed?.sampleRate || 1;
   const speedChartData = speedValues.map((speed, i) => ({
+    time: parseFloat((i / speedSampleRate).toFixed(2)),
     index: i,
     speed: parseFloat(speed.toFixed(2)),
+  }));
+
+  const stepLengthsValues = signalData?.aggregates?.stepLengths?.values || [];
+  const stepLengthsChartData = stepLengthsValues.map((len, i) => ({
+    step: i + 1,
+    length: parseFloat(len.toFixed(2)),
   }));
 
   const handleNext = () => {
@@ -137,19 +144,6 @@ export function SessionScreen({
     onNext();
   };
 
-  const handleComplete = () => {
-    // Always stop any active recording before completing
-    setIsRecording(false);
-    if (recordingStartedAt) {
-      onSaveExercise({
-        recordingStartedAt,
-        recordingEndedAt: recordingEndedAt || (isRecording ? new Date().toISOString() : null),
-        properties: { notes, type: exerciseType }
-      });
-    }
-    onComplete();
-  };
-
   const handleReset = () => {
     // Always stop any active recording before resetting
     setIsRecording(false);
@@ -159,7 +153,7 @@ export function SessionScreen({
     onReset();
   };
   return (
-    <div className="session-screen-container">
+    <div className="exercises-container">
       <SurfaceCard>
         <div className="type-field">
           <label className="type-label" htmlFor="exercise-type">Exercise Type</label>
@@ -178,9 +172,9 @@ export function SessionScreen({
         </div>
 
         <div className="notes-field">
-          <label className="notes-label" htmlFor="session-notes">Notes &amp; Annotations</label>
+          <label className="notes-label" htmlFor="exercises-notes">Notes &amp; Annotations</label>
           <textarea
-            id="session-notes"
+            id="exercises-notes"
             className="notes-textarea"
             placeholder="Add any observations or annotations here before you start the exercise…"
             value={notes}
@@ -188,9 +182,9 @@ export function SessionScreen({
           />
         </div>
 
-        <div className="session-header">
-          <h2 className="session-title">Collected Data</h2>
-          <div className="session-status">
+        <div className="exercises-header">
+          <h2 className="exercises-title">Collected Data</h2>
+          <div className="exercises-status">
             <span className="status-dot-wrapper">
               {isRecording && <span className="status-dot-ping"></span>}
               <span
@@ -203,10 +197,12 @@ export function SessionScreen({
           </div>
         </div>
 
-        <div className="session-graph-container">
+        <div className="exercises-graph-container">
           {isRecording || !recordingStartedAt || !hasData || !signalData || isSimulatingDelay ? (
-            <div className="session-graph-processing">
-              <div className="processing-spinner"></div>
+            <div className="exercises-graph-processing">
+              {(isRecording || recordingStartedAt) && (
+                <div className="processing-spinner"></div>
+              )}
               {isRecording && (
                 <div className="processing-timer">
                   {formatTime(elapsedSeconds)}
@@ -221,11 +217,11 @@ export function SessionScreen({
               </p>
             </div>
           ) : (
-            <div className="session-charts-vertical">
+            <div className="exercises-charts-vertical">
               {/* Chart 1: Mouth Opening */}
               <SignalChart
                 title="Mouth Opening"
-                syncId="session-detail-sync"
+                syncId="exercises-detail-sync"
                 data={mouthChartData}
                 showLegend
                 useCard={false}
@@ -233,106 +229,108 @@ export function SessionScreen({
                   { dataKey: 'vertical', stroke: '#8fa482', name: 'Vertical' },
                   { dataKey: 'horizontal', stroke: '#6b4a22', name: 'Horizontal' }
                 ]}
-                refLines={[
-                  ...(signalData.aggregates?.averages?.mouthOpeningVertical !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningVertical, stroke: '#8fa482', label: 'Avg Vert' } as const] : []),
-                  ...(signalData.aggregates?.averages?.mouthOpeningHorizontal !== undefined ? [{ y: signalData.aggregates.averages.mouthOpeningHorizontal, stroke: '#6b4a22', label: 'Avg Horiz', position: 'insideBottomLeft' as const }] : [])
-                ]}
               />
 
               {/* Chart 2: Volume */}
               <SignalChart
                 title="Volume (Sound Pressure)"
-                syncId="session-detail-sync"
+                syncId="exercises-detail-sync"
                 data={volumeChartData}
                 useCard={false}
                 yUnit={` ${signalData.soundPressure?.unit || 'dB'}`}
                 lines={[
                   { dataKey: 'volume', stroke: '#8fa482', name: 'Volume' }
                 ]}
-                refLines={[
-                  ...(signalData.aggregates?.averages?.soundPressure !== undefined ? [{ y: signalData.aggregates.averages.soundPressure, stroke: '#6b4a22', label: 'Avg' } as const] : []),
-                  ...(signalData.aggregates?.medians?.soundPressure !== undefined ? [{ y: signalData.aggregates.medians.soundPressure, stroke: '#8fa482', label: 'Med', position: 'insideBottomLeft' as const }] : [])
-                ]}
               />
 
               {/* Chart 3: Foot Speed */}
               <SignalChart
                 title="Foot Speed"
-                syncId="session-detail-sync"
+                syncId="exercises-detail-sync"
                 data={speedChartData}
                 useCard={false}
                 yUnit={` ${signalData.footSpeed?.unit || 'cm/s'}`}
                 lines={[
                   { dataKey: 'speed', stroke: '#8fa482', name: 'Speed' }
                 ]}
-                refLines={[
-                  ...(signalData.aggregates?.averages?.footSpeed !== undefined ? [{ y: signalData.aggregates.averages.footSpeed, stroke: '#8fa482', label: 'Avg Speed' } as const] : [])
+              />
+
+              {/* Chart 4: Step Lengths (Unsynced Bar Chart) */}
+              <SignalChart
+                title="Step Lengths"
+                chartType="bar"
+                data={stepLengthsChartData}
+                useCard={false}
+                xAxisKey="step"
+                xAxisFormatter={(val) => `Step ${val}`}
+                yUnit={` ${signalData.aggregates?.stepLengths?.unit || 'cm'}`}
+                lines={[
+                  { dataKey: 'length', stroke: '#6b4a22', fill: '#8fa482', name: 'Step Length' }
                 ]}
               />
             </div>
           )}
         </div>
 
-        <div className="session-controls-wrapper">
+        <div className="exercises-controls-wrapper">
           {/* Recording Controls */}
           <div className="recording-controls">
-            <Button onClick={() => setShowResetModal(true)} disabled={!recordingStartedAt || isSimulatingDelay} variant="destructive" className="px-6 py-3">
-              Restart Exercise
-            </Button>
-            <div className="recording-controls-right">
-              <Button onClick={handleNext} disabled={isRecording || !recordingStartedAt || isSimulatingDelay} variant="outline" className="px-6 py-3">
-                Next Exercise
+            {recordingStartedAt && !isRecording && !isSimulatingDelay ? (
+              <Button onClick={() => setShowResetModal(true)} variant="destructive" className="px-6 py-3">
+                Restart Exercise
               </Button>
-              {!recordingStartedAt || isRecording ? (
+            ) : (
+              <div />
+            )}
+            <div className="recording-controls-right">
+              {!recordingStartedAt ? (
                 <Button
                   onClick={async () => {
-                    if (isRecording) {
-                      setIsRecording(false);
-                      setRecordingEndedAt(new Date().toISOString());
-                      setIsSimulatingDelay(true);
-                      setTimeout(() => {
-                        setIsSimulatingDelay(false);
-                      }, 3000);
-                      if (onStopRecording) {
-                        await onStopRecording();
-                      }
-                    } else {
-                      setIsRecording(true);
-                      setRecordingStartedAt(new Date().toISOString());
-                      setRecordingEndedAt(null);
-                      setIsSimulatingDelay(false);
-                      if (onStartRecording) {
-                        await onStartRecording({ notes, type: exerciseType });
-                      }
+                    setIsRecording(true);
+                    setRecordingStartedAt(new Date().toISOString());
+                    setRecordingEndedAt(null);
+                    setIsSimulatingDelay(false);
+                    if (onStartRecording) {
+                      await onStartRecording({ notes, type: exerciseType });
                     }
                   }}
-                  variant={isRecording ? 'secondary' : 'primary'}
+                  variant="primary"
                   className="recording-action-btn px-6 py-3"
                 >
-                  {isRecording ? <Square className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                  {isRecording ? 'Stop Exercise' : 'Start Exercise'}
+                  <Play className="w-5 h-5" />
+                  Start Exercise
+                </Button>
+              ) : isRecording ? (
+                <Button
+                  onClick={async () => {
+                    setIsRecording(false);
+                    setRecordingEndedAt(new Date().toISOString());
+                    setIsSimulatingDelay(true);
+                    setTimeout(() => {
+                      setIsSimulatingDelay(false);
+                    }, 3000);
+                    if (onStopRecording) {
+                      await onStopRecording();
+                    }
+                  }}
+                  variant="secondary"
+                  className="recording-action-btn px-6 py-3"
+                >
+                  <Square className="w-5 h-5" />
+                  Stop Exercise
                 </Button>
               ) : (
-                <Button disabled variant="soft" className="recording-action-btn px-6 py-3">
-                  <Check className="w-5 h-5" />
-                  Completed
+                <Button
+                  onClick={handleNext}
+                  disabled={isSimulatingDelay}
+                  variant="primary"
+                  className="recording-action-btn px-6 py-3"
+                >
+                  <ArrowRight className="w-5 h-5" />
+                  Next Exercise
                 </Button>
               )}
             </div>
-          </div>
-
-          {/* Navigation Controls */}
-          <div className="navigation-controls">
-            <Button
-              onClick={() => setShowAbortModal(true)}
-              variant="destructive"
-              size="md">
-
-              Abort Experiment
-            </Button>
-            <Button onClick={handleComplete} disabled={isRecording || (!recordingStartedAt && exercises.length === 0)} variant="primary" size="md">
-              Complete Experiment
-            </Button>
           </div>
         </div>
       </SurfaceCard>
@@ -374,15 +372,6 @@ export function SessionScreen({
           </div>
         </SurfaceCard>
       )}
-
-      <ConfirmModal
-        isOpen={showAbortModal}
-        title="Abort Experiment?"
-        message="Are you sure you want to abort the current experiment? All unsaved data will be lost and you will be returned to the list of experiments."
-        confirmLabel="Yes, Abort"
-        onConfirm={onAbort}
-        onCancel={() => setShowAbortModal(false)}
-      />
 
       <ConfirmModal
         isOpen={showResetModal}

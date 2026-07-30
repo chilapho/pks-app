@@ -1,24 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { ScriptPanel } from '../../components/ScriptPanel/ScriptPanel.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { API_BASE } from '../../lib/api.ts';
 import type { ExperimentInput, Exercise } from '../../lib/types.ts';
-import './DebriefingScreen.css';
+import './Debriefing.css';
 
-interface DebriefingScreenProps {
+interface DebriefingProps {
   onFinish: () => void;
+  onViewExperiments?: () => void;
   profile: ExperimentInput | null;
   exercises: Exercise[];
   backendExperimentId?: string | null;
   onSaveSuccess?: () => void;
+  submitRef?: React.MutableRefObject<(() => void) | null>;
+  onSavingChange?: (isSaving: boolean) => void;
 }
 
-export function DebriefingScreen({ onFinish, profile, exercises, backendExperimentId, onSaveSuccess }: DebriefingScreenProps) {
+export function Debriefing({ onFinish, onViewExperiments, profile, exercises, backendExperimentId, onSaveSuccess, submitRef, onSavingChange }: DebriefingProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (onSavingChange) onSavingChange(isSaving);
+  }, [isSaving, onSavingChange]);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -29,18 +36,9 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
         if (onSaveSuccess) onSaveSuccess();
         return;
       }
-      let age: number | null = null;
-      if (profile?.properties?.dateOfBirth) {
-        const dob = new Date(profile.properties.dateOfBirth);
-        const diff = Date.now() - dob.getTime();
-        const ageDate = new Date(diff);
-        age = Math.abs(ageDate.getUTCFullYear() - 1970);
-      }
-
       const body: ExperimentInput = {
         patientNumber: profile?.patientNumber || null,
         height: profile?.height || null,
-        age: age,
         weight: profile?.weight || null,
         properties: {
           gender: profile?.properties?.gender || '',
@@ -99,6 +97,15 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
     }
   };
 
+  useEffect(() => {
+    if (submitRef) {
+      submitRef.current = handleSave;
+    }
+    return () => {
+      if (submitRef) submitRef.current = null;
+    };
+  });
+
   if (isSaved) {
     return (
       <div className="debriefing-success-container">
@@ -116,15 +123,20 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
             All data has been securely stored. The participant has completed the
             process and is clear to leave.
           </p>
-          <Button onClick={onFinish} variant="primary" size="lg">
-            Start New Experiment
-          </Button>
+          <div className="debriefing-success-actions">
+            <Button onClick={onFinish} variant="primary" size="lg">
+              Start New Experiment
+            </Button>
+            <Button onClick={onViewExperiments || onFinish} variant="secondary" size="lg">
+              View List of Experiments
+            </Button>
+          </div>
         </SurfaceCard>
       </div>);
   }
 
   return (
-    <div className="debriefing-screen-container">
+    <div className="debriefing-container">
       <SurfaceCard className="debriefing-card">
         <h2 className="debriefing-title">Debriefing Script</h2>
 
@@ -146,17 +158,11 @@ export function DebriefingScreen({ onFinish, profile, exercises, backendExperime
           </p>
           <p>You are now free to go. Have a wonderful rest of your day.</p>
         </ScriptPanel>
-
-        <div className="debriefing-footer">
-          {saveError && (
-            <div className="debriefing-save-error">
-              {saveError}
-            </div>
-          )}
-          <Button onClick={handleSave} disabled={isSaving} variant="primary" size="lg">
-            {isSaving ? 'Saving...' : 'Save Experiment'}
-          </Button>
-        </div>
+        {saveError && (
+          <div className="debriefing-save-error" style={{ marginTop: '1rem' }}>
+            {saveError}
+          </div>
+        )}
       </SurfaceCard>
     </div>);
 }

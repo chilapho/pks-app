@@ -16,7 +16,7 @@ export function Sidebar({ username, onLogout, onNavigateNew, onNavigateList }: S
 
     return (
         <aside className="sidebar-container">
-            <div className="sidebar-header">PKS App</div>
+            <div className="sidebar-header">PKS Experiment Portal</div>
             <nav className="sidebar-nav">
                 <button
                     className={`sidebar-nav-item ${isNewActive ? 'active' : ''}`}

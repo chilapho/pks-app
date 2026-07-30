@@ -5,6 +5,7 @@
   flex-direction: column;
   gap: 1.5rem;
   box-sizing: border-box;
+  overflow: auto;
 }
 
 /* Navigation back link */
@@ -151,7 +152,7 @@
 /* Exercises list and table */
 .exercises-card {
   border-radius: 0.75rem;
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--color-cream);
 }
 

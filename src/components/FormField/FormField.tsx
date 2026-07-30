@@ -6,6 +6,7 @@ interface FormFieldProps {
   children: ReactNode;
   className?: string;
   error?: string;
+  warning?: string;
 }
 export function FormField({
   label,
@@ -13,15 +14,19 @@ export function FormField({
   children,
   className = '',
   error,
+  warning,
 }: FormFieldProps) {
+  const hasError = !!error;
+  const hasWarning = !error && !!warning;
   return (
     <div className={`form-field ${className}`.trim()}>
       <label className="form-label">{label}</label>
-      <div className={`form-control-wrapper${error ? ' has-error' : ''}`}>
+      <div className={`form-control-wrapper${hasError ? ' has-error' : hasWarning ? ' has-warning' : ''}`}>
         {icon && <div className="form-icon">{icon}</div>}
         {children}
       </div>
       {error && <p className="form-error">{error}</p>}
+      {!error && warning && <p className="form-warning">{warning}</p>}
     </div>);
 
 }

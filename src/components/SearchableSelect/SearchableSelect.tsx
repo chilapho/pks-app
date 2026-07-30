@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { X } from 'lucide-react';
 import './SearchableSelect.css';
 
 interface Option {
@@ -12,8 +13,10 @@ interface SearchableSelectProps {
   options: Option[];
   placeholder?: string;
   allowCustom?: boolean;
+  clearable?: boolean;
   className?: string;
   id?: string;
+  onBlur?: () => void;
 }
 
 export function SearchableSelect({
@@ -22,8 +25,10 @@ export function SearchableSelect({
   options,
   placeholder = 'Select...',
   allowCustom = false,
+  clearable = true,
   className = '',
   id,
+  onBlur,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -88,6 +93,7 @@ export function SearchableSelect({
 
       if (wrapperRef.current && !wrapperRef.current.contains(target)) {
         confirmSelection();
+        if (onBlur) onBlur();
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
@@ -96,7 +102,7 @@ export function SearchableSelect({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
     };
-  }, [isOpen, confirmSelection]);
+  }, [isOpen, confirmSelection, onBlur]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -153,7 +159,27 @@ export function SearchableSelect({
           // Clear input on focus to allow the user to view all options
           setSearch('');
         }}
+        onBlur={() => {
+          if (!isOpen && onBlur) onBlur();
+        }}
       />
+      {clearable && (!!value || !!search) && (
+        <button
+          type="button"
+          className="searchable-select-clear-btn"
+          onClick={(e) => {
+            e.stopPropagation();
+            onChange('');
+            setSearch('');
+            setIsOpen(false);
+            if (onBlur) onBlur();
+          }}
+          aria-label="Clear selection"
+          tabIndex={-1}
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
       {isOpen && (
         <ul className="searchable-select-dropdown">
           {filteredOptions.length > 0 ? (

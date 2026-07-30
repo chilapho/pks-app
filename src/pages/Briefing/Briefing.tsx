@@ -1,13 +1,10 @@
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { ScriptPanel } from '../../components/ScriptPanel/ScriptPanel.tsx';
-import { Button } from '../../components/Button/Button.tsx';
-import './BriefingScreen.css';
-interface BriefingScreenProps {
-  onNext: () => void;
-}
-export function BriefingScreen({ onNext }: BriefingScreenProps) {
+import './Briefing.css';
+
+export function Briefing() {
   return (
-    <div className="briefing-screen-container">
+    <div className="briefing-container">
       <SurfaceCard className="briefing-card">
         <label htmlFor="briefing-script" className="briefing-title">Briefing Script</label>
 
@@ -37,13 +34,7 @@ export function BriefingScreen({ onNext }: BriefingScreenProps) {
             when you are ready.
           </p>
         </ScriptPanel>
-
-        <div className="briefing-footer">
-          <Button onClick={onNext} variant="primary" >
-            Start Experiment
-          </Button>
-        </div>
       </SurfaceCard>
-    </div>);
-
+    </div>
+  );
 }

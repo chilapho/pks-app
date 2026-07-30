@@ -1,36 +1,24 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Route, Switch, Redirect, useLocation } from 'wouter';
-import { LoginScreen } from './pages/LoginScreen/LoginScreen.tsx';
+import { Login } from './pages/Login/Login.tsx';
 import { ProgressBar } from './components/ProgressBar/ProgressBar.tsx';
-import { ProfileConsentScreen } from './pages/ProfileConsentScreen/ProfileConsentScreen.tsx';
+import { ProfileConsent } from './pages/ProfileConsent/ProfileConsent.tsx';
 import type { ExperimentInput, Exercise } from './lib/types.ts';
-import { BriefingScreen } from './pages/BriefingScreen/BriefingScreen.tsx';
-import { SessionScreen } from './pages/SessionScreen/SessionScreen.tsx';
-import { DebriefingScreen } from './pages/DebriefingScreen/DebriefingScreen.tsx';
-import { ExperimentListScreen } from './pages/ExperimentListScreen/ExperimentListScreen.tsx';
-import { ExperimentDetailScreen } from './pages/ExperimentDetailScreen/ExperimentDetailScreen.tsx';
-import { ExerciseDetailScreen } from './pages/ExerciseDetailScreen/ExerciseDetailScreen.tsx';
+import { Briefing } from './pages/Briefing/Briefing.tsx';
+import { Exercises } from './pages/Exercises/Exercises.tsx';
+import { Debriefing } from './pages/Debriefing/Debriefing.tsx';
+import { ExperimentList } from './pages/ExperimentList/ExperimentList.tsx';
+import { ExperimentDetail } from './pages/ExperimentDetail/ExperimentDetail.tsx';
+import { ExerciseDetail } from './pages/ExerciseDetail/ExerciseDetail.tsx';
 import { Sidebar } from './components/Sidebar/Sidebar.tsx';
 import { API_BASE } from './lib/api.ts';
 import { ConfirmModal } from './components/ConfirmModal/ConfirmModal.tsx';
+import { ExperimentFooter } from './components/ExperimentFooter/ExperimentFooter.tsx';
 import './App.css';
 
 interface UserResponse {
     access_token: string,
     username: string,
-}
-
-const CONDITIONS = ['Small', 'Middle', 'Big'] as const;
-const REPS_PER_CONDITION = 3;
-
-// Fisher-Yates shuffle for a random, non-repeating condition order
-function shuffle<T>(arr: readonly T[]): T[] {
-    const result = [...arr];
-    for (let i = result.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [result[i], result[j]] = [result[j], result[i]];
-    }
-    return result;
 }
 
 export function App() {
@@ -57,12 +45,6 @@ export function App() {
     const [exerciseNumber, setExerciseNumber] = useState(1);
     const [exercises, setExercises] = useState<Exercise[]>([]);
 
-    // Condition progress (lifted so the ProgressBar can render it)
-    const [conditionOrder, setConditionOrder] = useState<string[]>(() =>
-        shuffle(CONDITIONS)
-    );
-    const [conditionIndex, setConditionIndex] = useState(0);
-    const [rep, setRep] = useState(1);
     // Incremented to signal the realtime graph to reset between recordings
     const [graphResetSignal, setGraphResetSignal] = useState(0);
 
@@ -78,18 +60,34 @@ export function App() {
         isOpen: boolean;
         title: string;
         message: string;
+        confirmLabel?: string;
         onConfirm: () => void;
     }>({
         isOpen: false,
         title: '',
         message: '',
+        confirmLabel: 'Yes, Discard',
         onConfirm: () => { },
     });
 
+    const profileSubmitRef = useRef<(() => void) | null>(null);
+    const debriefingSubmitRef = useRef<(() => void) | null>(null);
+    const [isSavingDebriefing, setIsSavingDebriefing] = useState(false);
+
+    const handleAbortModal = () => {
+        setConfirmModal({
+            isOpen: true,
+            title: 'Abort Experiment?',
+            message: 'Are you sure you want to abort the current experiment? All unsaved data will be lost and you will be returned to the list of experiments.',
+            confirmLabel: 'Yes, Abort',
+            onConfirm: async () => {
+                setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+                await handleAbort();
+            }
+        });
+    };
+
     const resetConditions = () => {
-        setConditionOrder(shuffle(CONDITIONS));
-        setConditionIndex(0);
-        setRep(1);
         setProfile({
             patientNumber: 'P-',
             height: null,
@@ -149,23 +147,16 @@ export function App() {
         setLocation('/briefing');
         setMaxStepReached(prev => Math.max(prev, 2));
         try {
-            let age: number | null = null;
-            if (data.properties?.dateOfBirth) {
-                const dob = new Date(data.properties.dateOfBirth);
-                const diff = Date.now() - dob.getTime();
-                const ageDate = new Date(diff);
-                age = Math.abs(ageDate.getUTCFullYear() - 1970);
-            }
             const body: ExperimentInput = {
                 patientNumber: data.patientNumber || null,
                 height: data.height || null,
-                age: age,
                 weight: data.weight || null,
                 properties: {
                     gender: data.properties?.gender || '',
                     status: data.properties?.status || '',
                     dateOfBirth: data.properties?.dateOfBirth || '',
                     notes: data.properties?.notes || '',
+                    experimentStatus: 'started',
                 }
             };
             if (backendExperimentId) {
@@ -277,7 +268,6 @@ export function App() {
 
     const handleReset = () => {
         setGraphResetSignal((s) => s + 1);
-        setRep((r) => r);
         handleResetRecording();
     };
 
@@ -303,7 +293,7 @@ export function App() {
                         status: profile.properties?.status || '',
                         dateOfBirth: profile.properties?.dateOfBirth || '',
                         notes: profile.properties?.notes || '',
-                        aborted: 'true',
+                        experimentStatus: 'aborted',
                     }
                 };
                 await fetch(`${API_BASE}/experiments/${backendExperimentId}`, {
@@ -321,7 +311,28 @@ export function App() {
         setLocation('/experiments');
     };
 
-    const handleFinish = () => {
+    const handleFinish = async () => {
+        if (backendExperimentId) {
+            try {
+                await fetch(`${API_BASE}/experiments/${backendExperimentId}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        properties: {
+                            gender: profile.properties?.gender || '',
+                            status: profile.properties?.status || '',
+                            dateOfBirth: profile.properties?.dateOfBirth || '',
+                            notes: profile.properties?.notes || '',
+                            experimentStatus: 'completed',
+                        }
+                    }),
+                });
+            } catch (err) {
+                console.error('Failed to mark experiment completed on backend:', err);
+            }
+        }
         resetConditions();
         setLocation('/profile');
     };
@@ -335,30 +346,10 @@ export function App() {
     };
 
 
-    // Advance through the recordings of the assigned conditions
+    // Advance through the exercises
     const handleRecordingNext = () => {
         // Reset the realtime graph for the upcoming recording
         setGraphResetSignal((s) => s + 1);
-
-        let nextRep = rep;
-        let nextConditionIndex = conditionIndex;
-
-        if (rep < REPS_PER_CONDITION) {
-            // Next recording of the same condition
-            nextRep = rep + 1;
-            setRep(nextRep);
-        } else if (conditionIndex < conditionOrder.length - 1) {
-            // Move on to the next randomly assigned condition
-            nextConditionIndex = conditionIndex + 1;
-            setConditionIndex(nextConditionIndex);
-            nextRep = 1;
-            setRep(1);
-        } else {
-            // Final recording of the final condition — proceed to debriefing
-            setLocation('/debriefing');
-            setMaxStepReached(prev => Math.max(prev, 4));
-            return;
-        }
     };
 
     const handleStepClick = async (stepNumber: number) => {
@@ -409,7 +400,7 @@ export function App() {
             (profile.properties?.status || '') !== '' ||
             (profile.properties?.notes || '') !== '';
 
-        return isProfileChanged || agreed || notes !== '' || exerciseNumber > 1 || conditionIndex > 0 || rep > 1;
+        return isProfileChanged || agreed || notes !== '' || exerciseNumber > 1;
     };
 
     const handleNavigateNew = () => {
@@ -504,7 +495,7 @@ export function App() {
     }
 
     if (location === '/login') {
-        return <LoginScreen onLogin={handleLogin} />;
+        return <Login onLogin={handleLogin} />;
     }
 
     return (
@@ -523,15 +514,21 @@ export function App() {
                         <div className="app-container">
                             <ProgressBar currentStep={1} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
-                                <ProfileConsentScreen
+                                <ProfileConsent
                                     profile={profile}
                                     setProfile={setProfile}
                                     agreed={agreed}
                                     setAgreed={setAgreed}
                                     onNext={handleProfileSubmit}
                                     backendExperimentId={backendExperimentId}
+                                    submitRef={profileSubmitRef}
                                 />
                             </main>
+                            <ExperimentFooter
+                                onAbort={handleAbortModal}
+                                onNext={() => profileSubmitRef.current?.()}
+                                nextLabel={backendExperimentId ? 'Update Profile' : 'Brief Participant'}
+                            />
                         </div>
                     </Route>
 
@@ -539,8 +536,13 @@ export function App() {
                         <div className="app-container">
                             <ProgressBar currentStep={2} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
-                                <BriefingScreen onNext={handleStartSession} />
+                                <Briefing />
                             </main>
+                            <ExperimentFooter
+                                onAbort={handleAbortModal}
+                                onNext={handleStartSession}
+                                nextLabel="Start Experiment"
+                            />
                         </div>
                     </Route>
 
@@ -552,14 +554,9 @@ export function App() {
                                 </div>
                             </ProgressBar>
                             <main className="app-main">
-                                <SessionScreen
+                                <Exercises
                                     graphResetSignal={graphResetSignal}
                                     onNext={handleRecordingNext}
-                                    onComplete={() => {
-                                        setLocation('/debriefing');
-                                        setMaxStepReached(prev => Math.max(prev, 4));
-                                    }}
-                                    onAbort={handleAbort}
                                     onReset={handleReset}
                                     notes={notes}
                                     setNotes={setNotes}
@@ -579,6 +576,16 @@ export function App() {
                                     backendExperimentId={backendExperimentId}
                                 />
                             </main>
+                            <ExperimentFooter
+                                onAbort={handleAbortModal}
+                                onNext={() => {
+                                    setLocation('/debriefing');
+                                    setMaxStepReached(prev => Math.max(prev, 4));
+                                }}
+                                nextDisabled={isRecording || (!recordingStartedAt && exercises.length === 0)}
+                                nextVariant="secondary"
+                                nextLabel="Complete Experiment"
+                            />
                         </div>
                     </Route>
 
@@ -586,31 +593,45 @@ export function App() {
                         <div className="app-container">
                             <ProgressBar currentStep={4} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
-                                <DebriefingScreen
+                                <Debriefing
                                     onFinish={handleFinish}
+                                    onViewExperiments={() => {
+                                        resetConditions();
+                                        setLocation('/experiments');
+                                    }}
                                     profile={profile}
                                     exercises={exercises}
                                     backendExperimentId={backendExperimentId}
                                     onSaveSuccess={() => setIsExperimentSaved(true)}
+                                    submitRef={debriefingSubmitRef}
+                                    onSavingChange={setIsSavingDebriefing}
                                 />
                             </main>
+                            {!isExperimentSaved && (
+                                <ExperimentFooter
+                                    onAbort={handleAbortModal}
+                                    onNext={() => debriefingSubmitRef.current?.()}
+                                    nextDisabled={isSavingDebriefing}
+                                    nextLabel={isSavingDebriefing ? 'Saving...' : 'Done'}
+                                />
+                            )}
                         </div>
                     </Route>
 
                     {/* Experiments list */}
                     <Route path="/experiments">
-                        <ExperimentListScreen />
+                        <ExperimentList onNewExperiment={handleNavigateNew} />
                     </Route>
 
                     {/* Experiment detail */}
                     <Route path="/experiments/:experimentId">
-                        {(params) => <ExperimentDetailScreen experimentId={params.experimentId} />}
+                        {(params) => <ExperimentDetail experimentId={params.experimentId} />}
                     </Route>
 
                     {/* Exercise detail */}
                     <Route path="/experiments/:experimentId/exercises/:exerciseId">
                         {(params) => (
-                            <ExerciseDetailScreen
+                            <ExerciseDetail
                                 experimentId={params.experimentId}
                                 exerciseId={params.exerciseId}
                             />
@@ -629,7 +650,7 @@ export function App() {
                 isOpen={confirmModal.isOpen}
                 title={confirmModal.title}
                 message={confirmModal.message}
-                confirmLabel="Yes, Discard"
+                confirmLabel={confirmModal.confirmLabel || 'Yes, Discard'}
                 onConfirm={confirmModal.onConfirm}
                 onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
             />

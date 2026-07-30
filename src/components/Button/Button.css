@@ -63,14 +63,17 @@
   color: white;
 }
 
-.btn-ghost {
+.btn-destructive-ghost {
+  font-size: 0.75rem !important;
   background-color: transparent;
   border: none;
-  color: var(--color-text-secondary);
+  color: var(--color-destructive);
+  border-radius: 0.75rem;
 }
 
-.btn-ghost:hover:not(:disabled) {
-  color: var(--color-brown);
+.btn-destructive-ghost:hover:not(:disabled) {
+  background-color: var(--destructive-hover-bg);
+  color: white;
 }
 
 .btn-neutral {

@@ -12,13 +12,13 @@ import { fetcher, API_BASE } from '../../lib/api.ts';
 import type { Experiment, Exercise } from '../../lib/types.ts';
 import { KebabMenu } from '../../components/KebabMenu/KebabMenu.tsx';
 import { ParticipantProfileCard } from '../../components/ParticipantProfileCard/ParticipantProfileCard.tsx';
-import './ExperimentDetailScreen.css';
+import './ExperimentDetail.css';
 
-interface ExperimentDetailScreenProps {
+interface ExperimentDetailProps {
   experimentId: string;
 }
 
-export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenProps) {
+export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
   const [, setLocation] = useLocation();
 
   // SWR: fetch experiment details
@@ -97,12 +97,12 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
+    hour: 'numeric',
+    minute: 'numeric',
   });
 
-  const status = experiment.properties?.aborted ? 'aborted' : 'completed';
-  const operator = experiment.properties?.operatorId || 'admin';
+  const status = experiment.properties?.experimentStatus || 'completed';
+  const experimenter = experiment.properties?.experimenterId || 'admin';
   const exerciseList: Exercise[] = exercises ?? [];
 
   return (
@@ -138,7 +138,7 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
         </div>
 
         <div className="detail-info-grid">
-          <InfoField label="Operator ID" value={operator} mono />
+          <InfoField label="Experimenter ID" value={experimenter} />
           <InfoField label="Date created" value={dateFormatted} />
           <div className="info-item">
             <span className="info-label">Status</span>
@@ -200,16 +200,16 @@ export function ExperimentDetailScreen({ experimentId }: ExperimentDetailScreenP
                     const exNum = ex.properties?.exerciseNumber || index + 1;
                     const startTime = ex.recordingStartedAt
                       ? new Date(ex.recordingStartedAt).toLocaleTimeString(undefined, {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
+                        hour: 'numeric',
+                        minute: 'numeric',
+                        second: 'numeric',
                       })
                       : '—';
                     const endTime = ex.recordingEndedAt
                       ? new Date(ex.recordingEndedAt).toLocaleTimeString(undefined, {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                        second: '2-digit',
+                        hour: 'numeric',
+                        minute: 'numeric',
+                        second: 'numeric',
                       })
                       : '—';
                     const exerciseType = ex.properties?.type || ex.properties?.tags || 'normal pace';

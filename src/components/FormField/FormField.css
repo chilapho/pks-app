@@ -71,3 +71,18 @@
   font-size: 0.8rem;
   color: var(--color-error-dark);
 }
+
+.has-warning .form-control {
+  border-color: var(--color-warning);
+  box-shadow: 0 0 0 1px var(--color-warning);
+}
+
+.has-warning .form-control:focus {
+  box-shadow: 0 0 0 2px var(--color-warning);
+}
+
+.form-warning {
+  margin: 0.375rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-warning);
+}

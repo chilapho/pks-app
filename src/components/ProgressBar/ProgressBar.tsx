@@ -18,7 +18,7 @@ export function ProgressBar({ currentStep, onStepClick, children, maxStepReached
           <div
             className="progress-bar-active-track"
             style={{
-              width: `${(currentStep - 1) / (steps.length - 1) * 100}%`
+              width: `calc(${(currentStep - 1) / (steps.length - 1) * 100}% - 2rem)`
             }} />
 
 

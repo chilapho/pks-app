@@ -1,7 +1,13 @@
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
+
 .profile-consent-container {
   max-width: 100%;
   margin-left: auto;
@@ -9,10 +15,12 @@
   padding: 2rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem; /* space-y-8 */
+  gap: 2rem;
+  /* space-y-8 */
   animation: fadeIn 0.5s ease-in-out;
   box-sizing: border-box;
 }
+
 .profile-consent-container .section-title {
   font-size: 1.25rem;
   font-weight: 700;
@@ -22,21 +30,25 @@
   border-bottom: 1px solid var(--color-cream);
   padding-bottom: 0.75rem;
 }
+
 .profile-consent-container .profile-grid {
   display: grid;
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 1.5rem;
 }
+
 @media (min-width: 768px) {
   .profile-consent-container .profile-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
 .privacy-section {
   display: flex;
   flex-direction: column;
   height: 520px;
 }
+
 .privacy-footer {
   display: flex;
   flex-direction: column;
@@ -44,23 +56,28 @@
   gap: 0.75rem;
   margin-top: auto;
 }
+
 .privacy-footer-row {
   display: flex;
   justify-content: space-between;
   width: 100%;
   align-items: center;
 }
+
 .privacy-consent-error {
   margin: 0;
 }
+
 .privacy-section .section-title {
   margin-bottom: 1rem;
 }
+
 .notes-textarea-wrapper {
   margin-top: 1.5rem;
   border-top: 1px solid var(--color-cream);
   padding-top: 1.5rem;
 }
+
 .profile-consent-container .notes-textarea {
   width: 100%;
   min-height: 6rem;
@@ -76,33 +93,40 @@
   box-sizing: border-box;
   transition: box-shadow 0.2s;
 }
+
 .profile-consent-container .notes-textarea:focus {
   outline: none;
   box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brown);
 }
+
 .checkbox-label {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
 }
+
 .checkbox-input {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 0.25rem;
   border: 2px solid var(--color-cream);
   color: var(--color-brown);
+  accent-color: var(--color-brown);
   cursor: pointer;
 }
+
 .checkbox-input:focus {
   outline: none;
   box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-brown);
 }
+
 .checkbox-text {
   color: var(--color-text-primary);
   font-weight: 500;
   transition: color 0.2s;
 }
+
 .checkbox-label:hover .checkbox-text {
   color: var(--color-brown);
 }

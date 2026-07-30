@@ -3,37 +3,57 @@ import { User, Lock } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { FormField, TextInput } from '../../components/FormField/FormField.tsx';
 import { Button } from '../../components/Button/Button.tsx';
-import './LoginScreen.css';
+import './Login.css';
 
-interface LoginScreenProps {
+interface LoginProps {
   onLogin: (username: string, password: string) => Promise<boolean>;
 }
 
-export function LoginScreen({ onLogin }: LoginScreenProps) {
+export function Login({ onLogin }: LoginProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [usernameError, setUsernameError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [bannerError, setBannerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (username && password) {
-      setIsSubmitting(true);
-      setError(null);
-      const success = await onLogin(username, password);
-      setIsSubmitting(false);
-      if (!success) {
-        setError('Login failed. Please check your username and password.');
-      }
+    let hasErrors = false;
+
+    if (!username.trim()) {
+      setUsernameError('Username is required.');
+      hasErrors = true;
+    } else {
+      setUsernameError('');
+    }
+
+    if (!password) {
+      setPasswordError('Password is required.');
+      hasErrors = true;
+    } else {
+      setPasswordError('');
+    }
+
+    if (hasErrors) return;
+
+    setIsSubmitting(true);
+    setBannerError(null);
+    const success = await onLogin(username, password);
+    setIsSubmitting(false);
+
+    if (!success) {
+      setBannerError('Login failed. Please check your username and password.');
+      //setPasswordError('Please check your username and password.');
     }
   };
 
   return (
-    <div className="login-screen-container">
-      {error && (
+    <div className="login-container">
+      {bannerError && (
         <div className="login-error-bar">
-          <span className="login-error-message">{error}</span>
-          <button className="login-error-close" onClick={() => setError(null)}>×</button>
+          <span className="login-error-message">{bannerError}</span>
+          <button className="login-error-close" onClick={() => setBannerError(null)}>×</button>
         </div>
       )}
       <SurfaceCard className="login-card">
@@ -47,31 +67,37 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="login-form">
+        <form onSubmit={handleSubmit} className="login-form" noValidate>
           <FormField
             label="Username"
+            error={usernameError}
             icon={<User className="h-5 w-5 text-text-muted" />}>
 
             <TextInput
               type="text"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                if (usernameError) setUsernameError('');
+              }}
               placeholder="Enter your username"
-              required
               hasIcon />
 
           </FormField>
 
           <FormField
             label="Password"
+            error={passwordError}
             icon={<Lock className="h-5 w-5 text-text-muted" />}>
 
             <TextInput
               type="password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (passwordError) setPasswordError('');
+              }}
               placeholder="Enter your password"
-              required
               hasIcon />
 
           </FormField>

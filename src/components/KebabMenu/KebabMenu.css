@@ -27,7 +27,7 @@
   border: 1px solid var(--color-cream);
   border-radius: 0.75rem;
   box-shadow: 0 4px 12px rgba(var(--color-text-primary-rgb), 0.1);
-  z-index: 100;
+  z-index: var(--z-dropdown);
   width: max-content;
   padding: 0.5rem 0;
   display: flex;

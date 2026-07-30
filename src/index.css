@@ -35,13 +35,22 @@
   --color-pink-light: #fff1f2;
 
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --progressbar-height: 105px;
+  --exercise-header-height: 48px;
+  --footer-height: 72px;
+
+  /* Stacking Context (z-index scale) */
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-banner: 300;
+  --z-modal: 500;
 
   /* Colors variants */
-  --primary-bg: var(--color-brown);
-  --primary-hover-bg: var(--color-brown-dark);
+  --primary-bg: var(--color-brown-dark);
+  --primary-hover-bg: var(--color-brown);
 
-  --secondary-bg: var(--color-sage);
-  --secondary-hover-bg: var(--color-sage-dark);
+  --secondary-bg: var(--color-sage-dark);
+  --secondary-hover-bg: var(--color-sage);
 
   --soft-bg: var(--color-cream);
   --soft-hover-bg: var(--color-cream-light);

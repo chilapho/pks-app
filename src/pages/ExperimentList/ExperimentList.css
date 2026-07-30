@@ -17,6 +17,7 @@
   flex-direction: column;
   gap: 1.5rem;
   box-sizing: border-box;
+  overflow: auto;
 }
 
 /* Header styling */
@@ -53,15 +54,16 @@
 
 @media (min-width: 768px) {
   .filters-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 /* Table card styling */
 .table-card {
   border-radius: 0.75rem;
-  overflow: hidden;
+  height: fit-content;
   border: 1px solid var(--color-cream);
+  overflow: clip;
 }
 
 .table-responsive-wrapper {

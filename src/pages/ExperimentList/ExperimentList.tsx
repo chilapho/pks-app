@@ -1,22 +1,26 @@
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import { useLocation } from 'wouter';
-import { X, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { X, Search, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { SurfaceCard } from '../../components/SurfaceCard/SurfaceCard.tsx';
 import { FormField, TextInput } from '../../components/FormField/FormField.tsx';
 import { SearchableSelect } from '../../components/SearchableSelect/SearchableSelect.tsx';
 import { Button } from '../../components/Button/Button.tsx';
 import { StatusBadge } from '../../components/StatusBadge/StatusBadge.tsx';
 import { fetcher, API_BASE } from '../../lib/api.ts';
-import './ExperimentListScreen.css';
+import './ExperimentList.css';
 
 import type { Experiment, ExperimentPage } from '../../lib/types.ts';
 
-export function ExperimentListScreen() {
+interface ExperimentListProps {
+  onNewExperiment?: () => void;
+}
+
+export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
   const [, setLocation] = useLocation();
 
   // SWR: fetch all experiments (large page size for client-side filtering).
-  // Polls every 30 s to pick up changes from other operators.
+  // Polls every 30 s to pick up changes from other experimenters.
   const {
     data,
     error: swrError,
@@ -34,6 +38,7 @@ export function ExperimentListScreen() {
     : null;
 
   // Filters State
+  const [filterPatientNumber, setFilterPatientNumber] = useState<string>('');
   const [filterAge, setFilterAge] = useState<string>('');
   const [filterGender, setFilterGender] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<string>('');
@@ -50,10 +55,11 @@ export function ExperimentListScreen() {
   useEffect(() => {
     setCurrentPage(1);
     mutate();
-  }, [filterAge, filterGender, filterStatus, filterDate]);
+  }, [filterPatientNumber, filterAge, filterGender, filterStatus, filterDate]);
 
   // Reset all filters
   const handleResetFilters = () => {
+    setFilterPatientNumber('');
     setFilterAge('');
     setFilterGender('');
     setFilterStatus('');
@@ -67,35 +73,55 @@ export function ExperimentListScreen() {
     mutate();
   };
 
-  // Client-side filtering logic
-  const filteredExperiments = experiments.filter((exp) => {
-    // 1. Age Filter (match exact or partial prefix if text)
-    if (filterAge && exp.age !== null && exp.age !== undefined) {
-      if (exp.age.toString() !== filterAge) return false;
-    } else if (filterAge && exp.age === null) {
-      return false;
-    }
+  // Helper: Calculate age dynamically from Date of Birth
+  const getCalculatedAge = (dobString: string | undefined | null): number | null => {
+    if (!dobString) return null;
+    const dob = new Date(dobString);
+    if (isNaN(dob.getTime())) return null;
+    const diff = Date.now() - dob.getTime();
+    const ageDate = new Date(diff);
+    return Math.abs(ageDate.getUTCFullYear() - 1970);
+  };
 
-    // 2. Gender Filter
-    const expGender = exp.properties?.gender || '';
-    if (filterGender && expGender.toLowerCase() !== filterGender.toLowerCase()) {
-      return false;
-    }
+  // Client-side filtering and default sorting logic (createdDate desc)
+  const filteredExperiments = experiments
+    .filter((exp) => {
+      // 0. Patient Number Filter (case-insensitive partial match)
+      if (filterPatientNumber) {
+        const pNum = (exp.patientNumber || '').toLowerCase();
+        if (!pNum.includes(filterPatientNumber.trim().toLowerCase())) return false;
+      }
 
-    // 3. Status Filter
-    const expStatus = exp.properties?.status || '';
-    if (filterStatus && expStatus.toLowerCase() !== filterStatus.toLowerCase()) {
-      return false;
-    }
+      // 1. Age Filter (calculated from Date of Birth, with fallback to stored age)
+      const calcAge = getCalculatedAge(exp.properties?.dateOfBirth);
+      const currentAge = calcAge !== null ? calcAge : exp.age;
+      if (filterAge && currentAge !== null && currentAge !== undefined) {
+        if (currentAge.toString() !== filterAge) return false;
+      } else if (filterAge && (currentAge === null || currentAge === undefined)) {
+        return false;
+      }
 
-    // 4. Date Filter (match YYYY-MM-DD)
-    if (filterDate) {
-      const createdDateString = new Date(exp.createdAt).toISOString().split('T')[0];
-      if (createdDateString !== filterDate) return false;
-    }
+      // 2. Gender Filter
+      const expGender = exp.properties?.gender || '';
+      if (filterGender && expGender.toLowerCase() !== filterGender.toLowerCase()) {
+        return false;
+      }
 
-    return true;
-  });
+      // 3. Status Filter
+      const expStatus = exp.properties?.status || '';
+      if (filterStatus && expStatus.toLowerCase() !== filterStatus.toLowerCase()) {
+        return false;
+      }
+
+      // 4. Date Filter (match YYYY-MM-DD)
+      if (filterDate) {
+        const createdDateString = new Date(exp.createdAt).toISOString().split('T')[0];
+        if (createdDateString !== filterDate) return false;
+      }
+
+      return true;
+    })
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   // Pagination calculation
   const totalPages = Math.ceil(filteredExperiments.length / pageSize);
@@ -106,7 +132,7 @@ export function ExperimentListScreen() {
     currentPage * pageSize
   );
 
-  const hasActiveFilters = !!(filterAge || filterGender || filterStatus || filterDate);
+  const hasActiveFilters = !!(filterPatientNumber || filterAge || filterGender || filterStatus || filterDate);
 
   return (
     <div className="experiment-list-container">
@@ -120,16 +146,38 @@ export function ExperimentListScreen() {
               Clear Filters
             </Button>
           )}
+          <Button
+            onClick={() => {
+              if (onNewExperiment) {
+                onNewExperiment();
+              } else {
+                setLocation('/profile');
+              }
+            }}
+            variant="primary"
+            size="md"
+            className="new-experiment-btn"
+          >
+            <Plus className="w-4 h-4" />
+            New Experiment
+          </Button>
         </div>
       </div>
 
       {/* Filters Bar card */}
       <SurfaceCard className="filters-card">
         <div className="filters-grid">
+          <FormField label="Patient Number">
+            <TextInput
+              type="text"
+              value={filterPatientNumber}
+              onChange={(e) => setFilterPatientNumber(e.target.value)}
+            />
+          </FormField>
+
           <FormField label="Age">
             <TextInput
               type="number"
-              placeholder="e.g. 65"
               value={filterAge}
               onChange={(e) => setFilterAge(e.target.value)}
             />
@@ -219,23 +267,25 @@ export function ExperimentListScreen() {
                     <th>Patient Number</th>
                     <th>Age</th>
                     <th>Gender</th>
-                    <th>Height &amp; Weight</th>
                     <th>Participant Status</th>
-                    <th>Completed/Aborted</th>
+                    <th>Height &amp; Weight</th>
+                    <th>Experiment Status</th>
                     <th>Created Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paginatedExperiments.map((exp) => {
+                    const calcAge = getCalculatedAge(exp.properties?.dateOfBirth);
+                    const ageDisplay = calcAge !== null ? `${calcAge} yrs` : (exp.age !== null && exp.age !== undefined ? `${exp.age} yrs` : '—');
                     const participantStatus = exp.properties?.status || 'unknown';
-                    const expStatus = exp.properties?.aborted ? 'aborted' : 'completed';
+                    const expStatus = exp.properties?.experimentStatus || 'completed';
                     const gender = exp.properties?.gender || 'unknown';
                     const dateFormatted = new Date(exp.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
                       day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
+                      hour: 'numeric',
+                      minute: 'numeric',
                     });
 
                     return (
@@ -248,8 +298,11 @@ export function ExperimentListScreen() {
                             {exp.patientNumber || exp.id.slice(0, 8) + '...'}
                           </button>
                         </td>
-                        <td>{exp.age !== null ? `${exp.age} yrs` : '—'}</td>
+                        <td>{ageDisplay}</td>
                         <td className="capitalize">{gender}</td>
+                        <td>
+                          <StatusBadge status={participantStatus} />
+                        </td>
                         <td>
                           {exp.height || exp.weight ? (
                             <span>
@@ -258,9 +311,6 @@ export function ExperimentListScreen() {
                           ) : (
                             '—'
                           )}
-                        </td>
-                        <td>
-                          <StatusBadge status={participantStatus} />
                         </td>
                         <td>
                           <StatusBadge status={expStatus} />

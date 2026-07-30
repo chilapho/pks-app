@@ -5,6 +5,7 @@
   flex-direction: column;
   gap: 1.5rem;
   box-sizing: border-box;
+  overflow: auto;
 }
 
 .detail-nav-row {
@@ -143,6 +144,24 @@
   color: var(--color-text-primary);
   margin: 0;
   white-space: pre-wrap;
+}
+
+.chart-controls-card {
+  border: 1px solid var(--color-cream);
+  border-radius: 0.75rem;
+}
+
+.chart-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.controls-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .charts-grid {
