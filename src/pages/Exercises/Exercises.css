@@ -287,24 +287,7 @@
   color: var(--color-text-primary);
 }
 
-#exercise-type {
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-cream);
-  background-color: rgba(var(--color-cream-rgb), 0.15);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  transition: box-shadow 0.2s;
-  outline: none;
-  cursor: pointer;
-  box-sizing: border-box;
-}
 
-#exercise-type:focus {
-  box-shadow: 0 0 0 2px var(--color-brown);
-  border-color: transparent;
-}
 
 .processing-timer {
   font-size: 2rem;

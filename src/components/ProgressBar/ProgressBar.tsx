@@ -7,6 +7,8 @@ interface ProgressBarProps {
 }
 export function ProgressBar({ currentStep, onStepClick, children, maxStepReached = 1 }: ProgressBarProps) {
   const steps = ['Profile', 'Briefing', 'Experiment', 'Debriefing'];
+  const progressRatio = Math.max(0, Math.min(1, (currentStep - 1) / (steps.length - 1)));
+
   return (
     <div className="progress-bar-container">
       <div className="progress-bar-inner">
@@ -18,8 +20,9 @@ export function ProgressBar({ currentStep, onStepClick, children, maxStepReached
           <div
             className="progress-bar-active-track"
             style={{
-              width: `calc(${(currentStep - 1) / (steps.length - 1) * 100}% - 2rem)`
-            }} />
+              width: `calc((100% - 2.5rem) * ${progressRatio})`
+            }}
+          />
 
 
           {steps.map((step, index) => {

@@ -38,6 +38,7 @@ export function Exercises({
   onReset,
   notes,
   setNotes,
+  exerciseNumber,
   setExerciseNumber,
   onSaveExercise,
   onStartRecording,
@@ -141,6 +142,14 @@ export function Exercises({
     setNotes('');
     setExerciseType('normal pace');
     setExerciseNumber((prev) => prev + 1);
+
+    // Scroll to top
+    const appMain = document.querySelector('.app-main');
+    if (appMain) {
+      appMain.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     onNext();
   };
 
@@ -154,12 +163,16 @@ export function Exercises({
   };
   return (
     <div className="exercises-container">
+      <div className="exercise-header">
+        <h1 className="exercise-title">Exercise #{exerciseNumber}</h1>
+      </div>
       <SurfaceCard>
         <div className="type-field">
           <label className="type-label" htmlFor="exercise-type">Exercise Type</label>
           <SearchableSelect
             id="exercise-type"
             value={exerciseType}
+            disabled={!!recordingStartedAt}
             onChange={(val) => setExerciseType(val)}
             options={[
               { value: 'normal pace', label: 'Normal pace' },
@@ -178,6 +191,7 @@ export function Exercises({
             className="notes-textarea"
             placeholder="Add any observations or annotations here before you start the exercise…"
             value={notes}
+            disabled={!!recordingStartedAt}
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>

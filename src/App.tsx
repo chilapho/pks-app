@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react';
 import { Route, Switch, Redirect, useLocation } from 'wouter';
 import { Login } from './pages/Login/Login.tsx';
-import { ProgressBar } from './components/ProgressBar/ProgressBar.tsx';
 import { ProfileConsent } from './pages/ProfileConsent/ProfileConsent.tsx';
 import type { ExperimentInput, Exercise } from './lib/types.ts';
 import { Briefing } from './pages/Briefing/Briefing.tsx';
@@ -10,7 +9,7 @@ import { Debriefing } from './pages/Debriefing/Debriefing.tsx';
 import { ExperimentList } from './pages/ExperimentList/ExperimentList.tsx';
 import { ExperimentDetail } from './pages/ExperimentDetail/ExperimentDetail.tsx';
 import { ExerciseDetail } from './pages/ExerciseDetail/ExerciseDetail.tsx';
-import { Sidebar } from './components/Sidebar/Sidebar.tsx';
+import { Header } from './components/Header/Header.tsx';
 import { API_BASE } from './lib/api.ts';
 import { ConfirmModal } from './components/ConfirmModal/ConfirmModal.tsx';
 import { ExperimentFooter } from './components/ExperimentFooter/ExperimentFooter.tsx';
@@ -470,11 +469,11 @@ export function App() {
             return;
         }
         const isFlowActive = ['/profile', '/briefing', '/session', '/debriefing'].includes(location);
-        if (isFlowActive && isSessionDirty()) {
+        if (isFlowActive && !isExperimentSaved) {
             setConfirmModal({
                 isOpen: true,
                 title: 'Discard Session Data?',
-                message: 'Are you sure you want to discard all current session data and view the list?',
+                message: 'You are currently in progress of an experiment session. Leaving now will discard all unsaved data for this session. Are you sure you want to proceed?',
                 onConfirm: () => {
                     handleDiscardExperiment();
                     setLocation('/experiments');
@@ -498,21 +497,26 @@ export function App() {
         return <Login onLogin={handleLogin} />;
     }
 
+    const isExperimentFlow = ['/profile', '/briefing', '/session', '/debriefing'].includes(location);
+    const currentStep = location === '/profile' ? 1 : location === '/briefing' ? 2 : location === '/session' ? 3 : location === '/debriefing' ? 4 : 1;
+
     return (
         <div className="main-layout-wrapper">
-            <Sidebar
+            <Header
                 username={username}
                 onLogout={handleLogout}
-                onNavigateNew={handleNavigateNew}
-                onNavigateList={handleNavigateList}
+                onNavigateHome={handleNavigateList}
+                showProgressBar={isExperimentFlow}
+                currentStep={currentStep}
+                maxStepReached={maxStepReached}
+                onStepClick={handleStepClick}
             />
 
             <div className="content-container">
                 <Switch>
-                    {/* New session flow steps share the same progress bar container */}
+                    {/* New session flow steps */}
                     <Route path="/profile">
                         <div className="app-container">
-                            <ProgressBar currentStep={1} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
                                 <ProfileConsent
                                     profile={profile}
@@ -534,7 +538,6 @@ export function App() {
 
                     <Route path="/briefing">
                         <div className="app-container">
-                            <ProgressBar currentStep={2} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
                                 <Briefing />
                             </main>
@@ -548,11 +551,6 @@ export function App() {
 
                     <Route path="/session">
                         <div className="app-container">
-                            <ProgressBar currentStep={3} onStepClick={handleStepClick} maxStepReached={maxStepReached}>
-                                <div className="exercise-header">
-                                    <h1 className="exercise-title">Exercise #{exerciseNumber}</h1>
-                                </div>
-                            </ProgressBar>
                             <main className="app-main">
                                 <Exercises
                                     graphResetSignal={graphResetSignal}
@@ -591,7 +589,6 @@ export function App() {
 
                     <Route path="/debriefing">
                         <div className="app-container">
-                            <ProgressBar currentStep={4} onStepClick={handleStepClick} maxStepReached={maxStepReached} />
                             <main className="app-main">
                                 <Debriefing
                                     onFinish={handleFinish}

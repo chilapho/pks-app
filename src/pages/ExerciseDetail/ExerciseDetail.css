@@ -6,6 +6,7 @@
   gap: 1.5rem;
   box-sizing: border-box;
   overflow: auto;
+  flex: 1 1 0%;
 }
 
 .detail-nav-row {

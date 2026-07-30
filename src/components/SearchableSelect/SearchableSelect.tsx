@@ -17,6 +17,7 @@ interface SearchableSelectProps {
   className?: string;
   id?: string;
   onBlur?: () => void;
+  disabled?: boolean;
 }
 
 export function SearchableSelect({
@@ -29,6 +30,7 @@ export function SearchableSelect({
   className = '',
   id,
   onBlur,
+  disabled = false,
 }: SearchableSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -154,7 +156,9 @@ export function SearchableSelect({
         value={search}
         onChange={handleInputChange}
         onKeyDown={handleKeyDown}
+        disabled={disabled}
         onFocus={() => {
+          if (disabled) return;
           setIsOpen(true);
           // Clear input on focus to allow the user to view all options
           setSearch('');
@@ -163,7 +167,7 @@ export function SearchableSelect({
           if (!isOpen && onBlur) onBlur();
         }}
       />
-      {clearable && (!!value || !!search) && (
+      {clearable && !disabled && (!!value || !!search) && (
         <button
           type="button"
           className="searchable-select-clear-btn"

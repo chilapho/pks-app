@@ -55,7 +55,7 @@ export function ProfileConsent({
     return '';
   };
 
-  const [patientNumberWarning, setPatientNumberWarning] = useState('');
+  const [patientNumberError, setPatientNumberError] = useState('');
   const [dateOfBirthWarning, setDateOfBirthWarning] = useState('');
   const [genderWarning, setGenderWarning] = useState('');
   const [statusWarning, setStatusWarning] = useState('');
@@ -65,9 +65,10 @@ export function ProfileConsent({
     let hasErrors = false;
 
     if (!profile.patientNumber || profile.patientNumber === 'P-' || profile.patientNumber.trim() === '') {
-      setPatientNumberWarning('Warning: Patient Number is missing.');
+      setPatientNumberError('Patient Number is required.');
+      hasErrors = true;
     } else {
-      setPatientNumberWarning('');
+      setPatientNumberError('');
     }
 
     const dobErr = validateDateOfBirth(profile.properties?.dateOfBirth);
@@ -105,7 +106,7 @@ export function ProfileConsent({
       setStatusWarning('');
     }
 
-    // Only the Data Privacy consent checkbox is strictly required
+    // Only Patient Number and Data Privacy consent checkbox are strictly required
     if (!agreed) {
       setConsentError('Please agree to the Data Privacy terms.');
       hasErrors = true;
@@ -135,7 +136,7 @@ export function ProfileConsent({
         <h2 className="section-title">Participant Profile</h2>
 
         <div className="profile-grid">
-          <FormField label="Patient Number (5 digits maximum, e.g. P-12345)" warning={patientNumberWarning}>
+          <FormField label="Patient Number * (5 digits maximum, e.g. P-12345)" error={patientNumberError}>
             <TextInput
               type="text"
               placeholder="PT-12345"
@@ -150,13 +151,13 @@ export function ProfileConsent({
                 // Max length of digit part is 5
                 if (suffix.length > 5) return;
                 setProfile(prev => ({ ...prev, patientNumber: val }));
-                setPatientNumberWarning('');
+                setPatientNumberError('');
               }}
               onBlur={() => {
                 if (!profile.patientNumber || profile.patientNumber === 'P-' || profile.patientNumber.trim() === '') {
-                  setPatientNumberWarning('Warning: Patient Number is missing.');
+                  setPatientNumberError('Patient Number is required.');
                 } else {
-                  setPatientNumberWarning('');
+                  setPatientNumberError('');
                 }
               }}
             />

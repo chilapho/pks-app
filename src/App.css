@@ -1,8 +1,11 @@
 .app-container {
   width: 100%;
-  background-color: var(--color-canvas);
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+  background-color: var(--color-canvas);
 }
 
 .app-main {
@@ -12,33 +15,37 @@
 
 .experiment-page-footer {
   width: 100%;
-  height: var(--footer-height);
+  min-height: var(--footer-height, 4.5rem);
   background-color: var(--color-surface);
   border-top: 1px solid var(--color-cream);
   padding: 1rem 2rem;
   box-sizing: border-box;
-  position: sticky;
-  bottom: 0;
-  z-index: var(--z-sticky);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   box-shadow: 0 -4px 6px -1px rgba(var(--color-text-primary-rgb), 0.05);
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky, 100);
 }
 
-/* Sidebar Layout Wrapper */
+/* Header Layout Wrapper */
 .main-layout-wrapper {
   display: flex;
-  min-height: 100vh;
+  flex-direction: column;
+  height: 100vh;
   width: 100%;
+  overflow: hidden;
   background-color: var(--color-canvas);
 }
 
 .content-container {
   flex: 1 1 0%;
   display: flex;
-  height: 100vh;
-  overflow-y: auto;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
 }
 
 /* Modal Styles */
