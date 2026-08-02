@@ -45,7 +45,7 @@ export function KebabMenu({ items }: KebabMenuProps) {
         className="kebab-trigger-btn"
         title="More actions"
       >
-        <MoreVertical className="w-6 h-6 text-secondary" />
+        <MoreVertical className="kebab-trigger-icon" />
       </button>
       {isOpen && (
         <div className="kebab-dropdown">

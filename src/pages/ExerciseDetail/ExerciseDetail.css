@@ -1,5 +1,8 @@
 .exercise-detail-container {
   width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -262,4 +265,21 @@
   color: var(--color-text-secondary);
   margin: 0 0 1rem 0;
   max-width: 30rem;
+}
+
+/* Icon sizing utilities for ExerciseDetail */
+.exercise-detail-back-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.exercise-detail-action-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.exercise-detail-tag-icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
 }

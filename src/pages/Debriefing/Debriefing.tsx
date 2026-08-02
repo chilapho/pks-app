@@ -104,14 +104,15 @@ export function Debriefing({ onFinish, onViewExperiments, profile, exercises, ba
     return () => {
       if (submitRef) submitRef.current = null;
     };
-  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitRef]);
 
   if (isSaved) {
     return (
       <div className="debriefing-success-container">
         <SurfaceCard
           padding="p-12"
-          className="flex flex-col items-center text-center">
+          className="debriefing-success-card">
 
           <div className="debriefing-success-icon-wrapper">
             <CheckCircle className="debriefing-success-icon" />
@@ -159,7 +160,7 @@ export function Debriefing({ onFinish, onViewExperiments, profile, exercises, ba
           <p>You are now free to go. Have a wonderful rest of your day.</p>
         </ScriptPanel>
         {saveError && (
-          <div className="debriefing-save-error" style={{ marginTop: '1rem' }}>
+          <div className="debriefing-save-error">
             {saveError}
           </div>
         )}

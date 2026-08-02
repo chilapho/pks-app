@@ -180,3 +180,14 @@
 .dropdown-logout-btn:hover {
   background-color: rgba(var(--color-destructive-rgb), 0.08);
 }
+
+.header-user-chevron {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-secondary);
+}
+
+.header-logout-icon {
+  width: 1rem;
+  height: 1rem;
+}

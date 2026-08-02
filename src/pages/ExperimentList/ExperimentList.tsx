@@ -142,7 +142,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
         <div className="header-actions">
           {hasActiveFilters && (
             <Button onClick={handleResetFilters} variant="neutral" size="md" className="clear-filters-btn">
-              <X className="w-4 h-4" />
+              <X className="list-btn-icon" />
               Clear Filters
             </Button>
           )}
@@ -158,7 +158,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
             size="md"
             className="new-experiment-btn"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="list-btn-icon" />
             New Experiment
           </Button>
         </div>
@@ -245,7 +245,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
           </div>
         ) : filteredExperiments.length === 0 ? (
           <div className="table-empty-state">
-            <Search className="empty-icon" />
+            <Search className="list-empty-icon" />
             <h3 className="empty-title">No Experiments Found</h3>
             <p className="empty-description">
               {experiments.length === 0
@@ -277,9 +277,9 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
                   {paginatedExperiments.map((exp) => {
                     const calcAge = getCalculatedAge(exp.properties?.dateOfBirth);
                     const ageDisplay = calcAge !== null ? `${calcAge} yrs` : (exp.age !== null && exp.age !== undefined ? `${exp.age} yrs` : '—');
-                    const participantStatus = exp.properties?.status || 'unknown';
+                    const participantStatus = exp.properties?.status || '—';
                     const expStatus = exp.properties?.experimentStatus || 'completed';
-                    const gender = exp.properties?.gender || 'unknown';
+                    const gender = exp.properties?.gender || '—';
                     const dateFormatted = new Date(exp.createdAt).toLocaleDateString(undefined, {
                       year: 'numeric',
                       month: 'short',
@@ -290,7 +290,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
 
                     return (
                       <tr key={exp.id}>
-                        <td className="font-semibold text-primary">
+                        <td className="table-cell-primary">
                           <button
                             onClick={() => setLocation(`/experiments/${exp.id}`)}
                             className="patient-link-btn"
@@ -299,7 +299,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
                           </button>
                         </td>
                         <td>{ageDisplay}</td>
-                        <td className="capitalize">{gender}</td>
+                        <td className="table-cell-capitalize">{gender}</td>
                         <td>
                           <StatusBadge status={participantStatus} />
                         </td>
@@ -315,7 +315,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
                         <td>
                           <StatusBadge status={expStatus} />
                         </td>
-                        <td className="text-secondary text-sm">{dateFormatted}</td>
+                        <td className="table-cell-secondary">{dateFormatted}</td>
                       </tr>
                     );
                   })}
@@ -352,7 +352,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
                   className="pagination-btn"
                   title="Previous Page"
                 >
-                  <ChevronLeft className="w-4.5 h-4.5" />
+                  <ChevronLeft className="pagination-nav-icon" />
                   Prev
                 </button>
                 <span className="pagination-page-indicator">
@@ -365,7 +365,7 @@ export function ExperimentList({ onNewExperiment }: ExperimentListProps = {}) {
                   title="Next Page"
                 >
                   Next
-                  <ChevronRight className="w-4.5 h-4.5" />
+                  <ChevronRight className="pagination-nav-icon" />
                 </button>
               </div>
             </div>

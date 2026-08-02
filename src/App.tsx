@@ -44,9 +44,6 @@ export function App() {
     const [exerciseNumber, setExerciseNumber] = useState(1);
     const [exercises, setExercises] = useState<Exercise[]>([]);
 
-    // Incremented to signal the realtime graph to reset between recordings
-    const [graphResetSignal, setGraphResetSignal] = useState(0);
-
     const [backendExperimentId, setBackendExperimentId] = useState<string | null>(null);
     const [activeExerciseId, setActiveExerciseId] = useState<string | null>(null);
     const [isExperimentSaved, setIsExperimentSaved] = useState(false);
@@ -123,7 +120,6 @@ export function App() {
 
             if (response.ok) {
                 const data: UserResponse = await response.json();
-                console.log('Login successful:', data);
                 if (data.access_token) {
                     sessionStorage.setItem('access_token', data.access_token);
                     sessionStorage.setItem('username', username);
@@ -266,7 +262,6 @@ export function App() {
     };
 
     const handleReset = () => {
-        setGraphResetSignal((s) => s + 1);
         handleResetRecording();
     };
 
@@ -347,8 +342,7 @@ export function App() {
 
     // Advance through the exercises
     const handleRecordingNext = () => {
-        // Reset the realtime graph for the upcoming recording
-        setGraphResetSignal((s) => s + 1);
+        // Reset signal is now handled via onNext()
     };
 
     const handleStepClick = async (stepNumber: number) => {
@@ -524,7 +518,6 @@ export function App() {
                                     agreed={agreed}
                                     setAgreed={setAgreed}
                                     onNext={handleProfileSubmit}
-                                    backendExperimentId={backendExperimentId}
                                     submitRef={profileSubmitRef}
                                 />
                             </main>
@@ -553,7 +546,6 @@ export function App() {
                         <div className="app-container">
                             <main className="app-main">
                                 <Exercises
-                                    graphResetSignal={graphResetSignal}
                                     onNext={handleRecordingNext}
                                     onReset={handleReset}
                                     notes={notes}

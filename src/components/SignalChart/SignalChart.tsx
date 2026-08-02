@@ -13,6 +13,7 @@ import {
   Brush
 } from 'recharts';
 import { SurfaceCard } from '../SurfaceCard/SurfaceCard.tsx';
+import './SignalChart.css';
 
 const CHART_MARGIN = { top: 10, right: 15, left: 20, bottom: 0 };
 
@@ -54,14 +55,14 @@ const renderCustomLegend = (props: any) => {
   if (!payload || !payload.length) return null;
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', fontSize: '11px', marginBottom: '8px', flexWrap: 'wrap' }}>
+    <div className="chart-legend-wrapper">
       {payload.map((entry: any, index: number) => {
         const isDashed = entry.isDashed;
         const isBar = entry.type === 'square' || entry.type === 'rect';
 
         return (
-          <div key={`legend-item-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <svg width="20" height="12" style={{ display: 'inline-block', verticalAlign: 'middle' }}>
+          <div key={`legend-item-${index}`} className="chart-legend-item">
+            <svg width="20" height="12" className="chart-legend-icon">
               {isBar ? (
                 <rect x="2" y="1" width="16" height="10" fill={entry.color} rx="2" ry="2" />
               ) : (
@@ -76,7 +77,7 @@ const renderCustomLegend = (props: any) => {
                 />
               )}
             </svg>
-            <span style={{ color: '#4A4643', fontWeight: 500 }}>{entry.value}</span>
+            <span className="chart-legend-text">{entry.value}</span>
           </div>
         );
       })}
@@ -107,29 +108,18 @@ function CustomTooltip({
   const formattedLabel = formatTick ? formatTick(label) : label;
 
   return (
-    <div
-      style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #EBE3C4',
-        borderRadius: '8px',
-        padding: '8px 12px',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.08)',
-        fontSize: '12px',
-        color: '#4A4643',
-        minWidth: '130px',
-      }}
-    >
-      <div style={{ fontWeight: 600, marginBottom: '6px', borderBottom: '1px solid #F5EFE6', paddingBottom: '3px', color: '#6B4A22' }}>
+    <div className="chart-tooltip-container">
+      <div className="chart-tooltip-title">
         {formattedLabel}
       </div>
 
       {payload && payload.map((entry: any, index: number) => {
-        const val = typeof entry.value === 'number' ? entry.value : entry.value;
+        const val = entry.value;
         return (
-          <div key={`series-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: entry.color || entry.fill || entry.stroke, display: 'inline-block', flexShrink: 0 }} />
-            <span style={{ fontWeight: 500, color: '#4A4643' }}>{entry.name || entry.dataKey}:</span>
-            <span style={{ fontWeight: 700, marginLeft: 'auto', color: '#2B2826' }}>
+          <div key={`series-${index}`} className="chart-tooltip-row">
+            <span className="chart-tooltip-dot" style={{ backgroundColor: entry.color || entry.fill || entry.stroke }} />
+            <span className="chart-tooltip-label">{entry.name || entry.dataKey}:</span>
+            <span className="chart-tooltip-value">
               {val}{formattedUnit}
             </span>
           </div>
@@ -137,12 +127,12 @@ function CustomTooltip({
       })}
 
       {refLines && refLines.map((ref: RefLineConfig, index: number) => {
-        const val = typeof ref.y === 'number' ? ref.y : ref.y;
+        const val = ref.y;
         return (
-          <div key={`ref-${index}`} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-            <span style={{ width: 8, height: 2, backgroundColor: ref.stroke, display: 'inline-block', flexShrink: 0 }} />
-            <span style={{ fontWeight: 500, color: '#6B6560' }}>{ref.label}:</span>
-            <span style={{ fontWeight: 600, marginLeft: 'auto', color: '#6B6560' }}>
+          <div key={`ref-${index}`} className="chart-tooltip-row">
+            <span className="chart-tooltip-ref-line" style={{ backgroundColor: ref.stroke }} />
+            <span className="chart-tooltip-label">{ref.label}:</span>
+            <span className="chart-tooltip-value">
               {val}{formattedUnit}
             </span>
           </div>

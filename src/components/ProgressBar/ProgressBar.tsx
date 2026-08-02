@@ -20,8 +20,8 @@ export function ProgressBar({ currentStep, onStepClick, children, maxStepReached
           <div
             className="progress-bar-active-track"
             style={{
-              width: `calc((100% - 2.5rem) * ${progressRatio})`
-            }}
+              '--progress-ratio': progressRatio,
+            } as React.CSSProperties}
           />
 
 
@@ -35,25 +35,16 @@ export function ProgressBar({ currentStep, onStepClick, children, maxStepReached
               isPast ?
                 'past' :
                 'future';
-            const labelStateClass = isActive ?
-              'active' :
-              isPast ?
-                'past' :
-                'future';
             return (
               <div
                 key={step}
-                className="progress-step"
+                className={`progress-step ${isClickable ? 'clickable' : 'disabled'}`}
                 onClick={() => isClickable && onStepClick?.(stepNumber)}
-                style={{
-                  cursor: isClickable ? 'pointer' : 'not-allowed',
-                  opacity: isClickable ? 1 : 0.5,
-                }}
               >
                 <div className={`progress-step-circle ${circleStateClass}`}>
                   {stepNumber}
                 </div>
-                <span className={`progress-step-label ${labelStateClass}`}>
+                <span className={`progress-step-label ${circleStateClass}`}>
                   {step}
                 </span>
               </div>);

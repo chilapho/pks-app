@@ -63,8 +63,9 @@ export function ExerciseDetail({ experimentId, exerciseId }: ExerciseDetailProps
     null;
 
   const currentExercise = exercises?.find((e) => e.id === exerciseId);
-  const exerciseIndex = exercises ? exercises.findIndex((e) => e.id === exerciseId) : -1;
-  const exerciseNumber = exerciseIndex !== -1 ? exerciseIndex + 1 : '—';
+  const exerciseNumber = exercises
+    ? (() => { const idx = exercises.findIndex((e) => e.id === exerciseId); return idx !== -1 ? idx + 1 : '—'; })()
+    : '—';
 
   const handleExport = () => {
     setIsExporting(true);
@@ -157,7 +158,7 @@ export function ExerciseDetail({ experimentId, exerciseId }: ExerciseDetailProps
           className="back-btn"
           title="Back to Experiment"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="exercise-detail-back-icon" />
           <span>Back to Experiment</span>
         </button>
       </div>
@@ -174,13 +175,13 @@ export function ExerciseDetail({ experimentId, exerciseId }: ExerciseDetailProps
               items={[
                 {
                   label: 'Export Exercise',
-                  icon: <Download className="w-4 h-4" />,
+                  icon: <Download className="exercise-detail-action-icon" />,
                   onClick: handleExport,
                   disabled: isExporting,
                 },
                 {
                   label: 'Delete Exercise',
-                  icon: <Trash2 className="w-4 h-4" />,
+                  icon: <Trash2 className="exercise-detail-action-icon" />,
                   onClick: () => setShowDeleteModal(true),
                   variant: 'danger',
                 },
@@ -189,7 +190,7 @@ export function ExerciseDetail({ experimentId, exerciseId }: ExerciseDetailProps
           </div>
         </div>
         <div className="tags-container">
-          <Tag className="w-4 h-4 text-muted" />
+          <Tag className="exercise-detail-tag-icon" />
           <span className="tags-label">Exercise Type:</span>
           <span className="tags-value capitalize">{exerciseType}</span>
         </div>

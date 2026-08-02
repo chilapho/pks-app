@@ -41,6 +41,11 @@
   background-color: rgba(var(--color-cream-rgb), 0.5);
 }
 
+.searchable-select-clear-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
 .searchable-select-dropdown {
   position: absolute;
   top: 100%;

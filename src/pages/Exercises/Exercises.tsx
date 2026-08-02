@@ -11,7 +11,6 @@ import { SignalChart } from '../../components/SignalChart/SignalChart.tsx';
 import './Exercises.css';
 
 interface ExercisesProps {
-  graphResetSignal: number
   onNext: () => void
   onReset: () => void
   notes: string
@@ -33,7 +32,6 @@ interface ExercisesProps {
 }
 
 export function Exercises({
-  graphResetSignal: _,
   onNext,
   onReset,
   notes,
@@ -309,9 +307,9 @@ export function Exercises({
                     }
                   }}
                   variant="primary"
-                  className="recording-action-btn px-6 py-3"
+                  className="recording-action-btn"
                 >
-                  <Play className="w-5 h-5" />
+                  <Play className="recording-action-btn-icon" />
                   Start Exercise
                 </Button>
               ) : isRecording ? (
@@ -328,9 +326,9 @@ export function Exercises({
                     }
                   }}
                   variant="secondary"
-                  className="recording-action-btn px-6 py-3"
+                  className="recording-action-btn"
                 >
-                  <Square className="w-5 h-5" />
+                  <Square className="recording-action-btn-icon" />
                   Stop Exercise
                 </Button>
               ) : (
@@ -338,9 +336,9 @@ export function Exercises({
                   onClick={handleNext}
                   disabled={isSimulatingDelay}
                   variant="primary"
-                  className="recording-action-btn px-6 py-3"
+                  className="recording-action-btn"
                 >
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="recording-action-btn-icon" />
                   Next Exercise
                 </Button>
               )}

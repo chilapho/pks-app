@@ -82,7 +82,7 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
   if (error || !experiment) {
     return (
       <div className="experiment-detail-error">
-        <ArrowLeft className="back-icon" onClick={() => setLocation('/experiments')} />
+        <ArrowLeft className="exp-detail-back-icon" onClick={() => setLocation('/experiments')} />
         <h2 className="error-title">Experiment Not Found</h2>
         <p className="error-description">{error || 'The experiment could not be loaded.'}</p>
         <Button onClick={() => setLocation('/experiments')} variant="primary">
@@ -110,7 +110,7 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
       {/* Top Bar Navigation */}
       <div className="detail-top-nav">
         <button className="back-link-btn" onClick={() => setLocation('/experiments')}>
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="exp-detail-back-icon" />
           Back to list
         </button>
       </div>
@@ -124,12 +124,12 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
             items={[
               {
                 label: 'Export experiment',
-                icon: <Download className="w-4 h-4" />,
+                icon: <Download className="exp-detail-action-icon" />,
                 onClick: () => handleExport('experiment', patientLabel),
               },
               {
                 label: 'Delete experiment',
-                icon: <Trash2 className="w-4 h-4" />,
+                icon: <Trash2 className="exp-detail-action-icon" />,
                 onClick: () => setShowDeleteModal(true),
                 variant: 'danger',
               },
@@ -177,7 +177,7 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
 
         {exerciseList.length === 0 ? (
           <div className="exercises-empty-state">
-            <Activity className="w-8 h-8 text-muted" />
+            <Activity className="exp-detail-empty-icon" />
             <p className="empty-text">No exercises recorded for this experiment.</p>
           </div>
         ) : (
@@ -223,7 +223,7 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
 
                     return (
                       <tr key={ex.id}>
-                        <td className="font-semibold text-primary">
+                        <td className="exp-detail-cell-primary">
                           <button
                             onClick={() => setLocation(`/experiments/${experimentId}/exercises/${ex.id}`)}
                             className="patient-link-btn"
@@ -236,7 +236,7 @@ export function ExperimentDetail({ experimentId }: ExperimentDetailProps) {
                         <td>
                           <StatusBadge status={displayStatus} />
                         </td>
-                        <td className="text-secondary text-sm capitalize">{exerciseType}</td>
+                        <td className="exp-detail-cell-secondary-sm-cap">{exerciseType}</td>
                         <td className="action-cell">
                           <div className="exercise-action-buttons">
                             <button

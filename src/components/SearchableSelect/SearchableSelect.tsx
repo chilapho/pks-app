@@ -181,7 +181,7 @@ export function SearchableSelect({
           aria-label="Clear selection"
           tabIndex={-1}
         >
-          <X className="w-4 h-4" />
+          <X className="searchable-select-clear-icon" />
         </button>
       )}
       {isOpen && (

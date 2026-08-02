@@ -19,6 +19,12 @@
   background-color: var(--color-cream);
 }
 
+.kebab-trigger-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-text-secondary);
+}
+
 .kebab-dropdown {
   position: absolute;
   top: 100%;

@@ -44,7 +44,6 @@ export function Login({ onLogin }: LoginProps) {
 
     if (!success) {
       setBannerError('Login failed. Please check your username and password.');
-      //setPasswordError('Please check your username and password.');
     }
   };
 
@@ -71,7 +70,7 @@ export function Login({ onLogin }: LoginProps) {
           <FormField
             label="Username"
             error={usernameError}
-            icon={<User className="h-5 w-5 text-text-muted" />}>
+            icon={<User className="login-field-icon" />}>
 
             <TextInput
               type="text"
@@ -88,7 +87,7 @@ export function Login({ onLogin }: LoginProps) {
           <FormField
             label="Password"
             error={passwordError}
-            icon={<Lock className="h-5 w-5 text-text-muted" />}>
+            icon={<Lock className="login-field-icon" />}>
 
             <TextInput
               type="password"

@@ -78,7 +78,7 @@ export function Header({
           >
             <div className="header-avatar">{userInitial}</div>
             <span>{username}</span>
-            <ChevronDown className="w-4 h-4 text-secondary" />
+            <ChevronDown className="header-user-chevron" />
           </button>
 
           {dropdownOpen && (
@@ -94,7 +94,7 @@ export function Header({
                   onLogout();
                 }}
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="header-logout-icon" />
                 <span>Logout</span>
               </button>
             </div>
