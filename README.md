@@ -1,73 +1,102 @@
-# React + TypeScript + Vite
+# PKS Portal (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web application designed for conducting, tracking, and analyzing Parkinson's research study sessions. It enables experimenters to manage participant profiles, record exercise data, visualize real-time biometric and motion signals, and manage experiment records.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Project Structure
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+pks-app/
+├── public/                 # Static public assets
+├── src/
+│   ├── components/         # Reusable UI components
+│   │   ├── Button/         # Styled button component
+│   │   ├── ConfirmModal/   # Confirmation modal dialog
+│   │   ├── ExperimentFooter/# Sticky footer navigation for experiment steps
+│   │   ├── FormField/      # Form input & wrapper controls
+│   │   ├── Header/         # Global application header & step progress bar
+│   │   ├── InfoField/      # Key-value detail field display
+│   │   ├── KebabMenu/      # Dropdown context menu
+│   │   ├── ParticipantProfileCard/ # Reusable participant summary card
+│   │   ├── ProgressBar/    # Experiment step wizard progress bar
+│   │   ├── RealtimeGraph/  # Dynamic streaming signal chart
+│   │   ├── SearchableSelect/# Custom searchable dropdown input
+│   │   ├── SignalChart/    # Recharts data visualization wrapper
+│   │   ├── SkeletonLoader/ # Loading state skeleton placeholders
+│   │   └── StatusBadge/    # Status pill indicator
+│   ├── lib/
+│   │   ├── api.ts          # API base URL configuration & SWR fetcher
+│   │   └── types.ts        # TypeScript data interfaces & types
+│   ├── pages/              # Application views & route pages
+│   │   ├── Briefing/       # Study briefing script page
+│   │   ├── Debriefing/     # Study debriefing & save page
+│   │   ├── ExerciseDetail/ # Detail view for a specific recorded exercise
+│   │   ├── Exercises/      # Live exercise recording & signal view
+│   │   ├── ExperimentDetail/# Detailed view of a past experiment
+│   │   ├── ExperimentList/ # Filterable list of all experiments
+│   │   ├── Login/          # User authentication page
+│   │   └── ProfileConsent/ # Participant intake & data privacy consent
+│   ├── App.tsx             # Main application layout, routing & state management
+│   ├── App.css             # Shared global utility & layout styles
+│   ├── index.css           # CSS design tokens, reset & keyframe animations
+│   └── index.tsx           # React DOM root entry point
+├── package.json            # Project dependencies & scripts
+└── vite.config.ts          # Vite bundler configuration
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Frontend Login Credentials
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+To sign in to the application, start the backend server (`pks-backend` at `http://localhost:3000`) and use the following credentials on the login screen (`/login`):
+
+| Role | Username | Password | Status | Access Level |
+| :--- | :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `password` | Active | Full access (Experiment creation, data entry, history) |
+| **User** | `blockeduser` | `password` | Blocked | Restricted from logging in by backend auth guard |
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Node.js**: v18.0.0 or higher
+- **npm**: v9.0.0 or higher
+- **Backend API**: Ensure `pks-backend` is running on `http://localhost:3000`
+
+### Installation
+
+Install dependencies:
+```bash
+npm install
+```
+
+---
+
+## Development & Production Commands
+
+### Running in Development Mode
+Start the Vite development server with Hot Module Replacement (HMR):
+```bash
+npm run dev
+```
+By default, the app runs at `http://localhost:5173`.
+
+### Type Checking
+Run the TypeScript type checker without emitting files:
+```bash
+npx tsc --noEmit
+```
+
+### Production Build
+Compile TypeScript and build optimized static assets into the `dist/` folder:
+```bash
+npm run build
+```
+
+### Preview Production Build
+Locally preview the production bundle generated in `dist/`:
+```bash
+npm run preview
 ```
