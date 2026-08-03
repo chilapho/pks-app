@@ -584,10 +584,7 @@ export function App() {
                             <main className="app-main">
                                 <Debriefing
                                     onFinish={handleFinish}
-                                    onViewExperiments={() => {
-                                        resetConditions();
-                                        setLocation('/experiments');
-                                    }}
+                                    onViewExperiments={handleFinish}
                                     profile={profile}
                                     exercises={exercises}
                                     backendExperimentId={backendExperimentId}

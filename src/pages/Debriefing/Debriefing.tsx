@@ -32,6 +32,21 @@ export function Debriefing({ onFinish, onViewExperiments, profile, exercises, ba
     setSaveError(null);
     try {
       if (backendExperimentId) {
+        await fetch(`${API_BASE}/experiments/${backendExperimentId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            properties: {
+              gender: profile?.properties?.gender || '',
+              status: profile?.properties?.status || '',
+              dateOfBirth: profile?.properties?.dateOfBirth || '',
+              notes: profile?.properties?.notes || '',
+              experimentStatus: 'completed',
+            }
+          }),
+        });
         setIsSaved(true);
         if (onSaveSuccess) onSaveSuccess();
         return;
@@ -45,6 +60,7 @@ export function Debriefing({ onFinish, onViewExperiments, profile, exercises, ba
           status: profile?.properties?.status || '',
           dateOfBirth: profile?.properties?.dateOfBirth || '',
           notes: profile?.properties?.notes || '',
+          experimentStatus: 'completed',
         }
       };
 
@@ -104,8 +120,7 @@ export function Debriefing({ onFinish, onViewExperiments, profile, exercises, ba
     return () => {
       if (submitRef) submitRef.current = null;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitRef]);
+  });
 
   if (isSaved) {
     return (
