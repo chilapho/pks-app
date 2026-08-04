@@ -305,7 +305,7 @@ export function App() {
         setLocation('/experiments');
     };
 
-    const handleFinish = async () => {
+    const handleFinish = async (targetRoute: string = '/profile') => {
         if (backendExperimentId) {
             try {
                 await fetch(`${API_BASE}/experiments/${backendExperimentId}`, {
@@ -328,7 +328,7 @@ export function App() {
             }
         }
         resetConditions();
-        setLocation('/profile');
+        setLocation(targetRoute);
     };
 
     const handleLogout = () => {
@@ -583,8 +583,8 @@ export function App() {
                         <div className="app-container">
                             <main className="app-main">
                                 <Debriefing
-                                    onFinish={handleFinish}
-                                    onViewExperiments={handleFinish}
+                                    onFinish={() => handleFinish('/profile')}
+                                    onViewExperiments={() => handleFinish('/experiments')}
                                     profile={profile}
                                     exercises={exercises}
                                     backendExperimentId={backendExperimentId}
