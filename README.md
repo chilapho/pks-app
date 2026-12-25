@@ -4,7 +4,7 @@
 
 A React + TypeScript web application for conducting and reviewing Parkinson's disease clinical study sessions. Experimenters can authenticate, onboard participants with consent capture, guide briefing/debriefing scripts, trigger exercise recordings, and inspect synchronized multi-channel sensor signal visualizations.
 
-**Related Repository:** [pks-backend](https://github.com/wax0714/pks-backend) (NestJS authentication service & API gateway)
+**Related Repository:** [pks-backend](https://github.com/chilapho/pks-backend) (NestJS authentication service & API gateway)
 
 ---
 
@@ -90,7 +90,7 @@ pks-app/
 
 ### Prerequisites
 - **Node.js** v18+ and **npm** v9+
-- Running [`pks-backend`](https://github.com/wax0714/pks-backend) at `http://localhost:3000`
+- Running [`pks-backend`](https://github.com/chilapho/pks-backend) at `http://localhost:3000`
 - Running downstream experiment/sensor service at `http://localhost:8080` (required for `/experiments` and `/exercises` routes proxied by `pks-backend`)
 
 ### Environment Variables
