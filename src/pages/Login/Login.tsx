@@ -58,7 +58,7 @@ export function Login({ onLogin }: LoginProps) {
       <SurfaceCard className="login-card">
         <div className="login-header">
           <div className="login-logo-placeholder">
-            <span className="login-logo-text">[LOGO]</span>
+            <span className="login-logo-text">PKS</span>
           </div>
           <h1 className="login-title">Welcome Back</h1>
           <p className="login-subtitle">

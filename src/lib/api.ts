@@ -1,11 +1,18 @@
-export const API_BASE = 'http://localhost:3000';
+export const API_BASE =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
 
 /**
  * Generic JSON fetcher for use with SWR.
- * Throws on non-OK responses so SWR surfaces errors correctly.
+ * Attaches the session JWT bearer token when present and throws on non-OK
+ * responses so SWR surfaces errors correctly.
  */
 export async function fetcher<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  const token = sessionStorage.getItem('access_token');
+  const headers: HeadersInit = token
+    ? { Authorization: `Bearer ${token}` }
+    : {};
+
+  const res = await fetch(url, { headers });
   if (!res.ok) {
     const error: Error & { status?: number } = new Error(
       `API error ${res.status}: ${res.statusText}`

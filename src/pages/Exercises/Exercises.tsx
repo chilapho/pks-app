@@ -288,7 +288,7 @@ export function Exercises({
           {/* Recording Controls */}
           <div className="recording-controls">
             {recordingStartedAt && !isRecording && !isSimulatingDelay ? (
-              <Button onClick={() => setShowResetModal(true)} variant="destructive" className="px-6 py-3">
+              <Button onClick={() => setShowResetModal(true)} variant="destructive">
                 Restart Exercise
               </Button>
             ) : (

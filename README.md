@@ -1,6 +1,42 @@
-# PKS Portal (Frontend)
+# PKS Portal — Frontend (`pks-app`)
 
-A web application designed for conducting, tracking, and analyzing Parkinson's research study sessions. It enables experimenters to manage participant profiles, record exercise data, visualize real-time biometric and motion signals, and manage experiment records.
+> **Academic Project Notice:** Built as part of a full-stack university exam project for the B.Sc. Web Development program at **SRH University Berlin**. This application is intended for local demonstration and evaluation and is **not deployed in production**.
+
+A React + TypeScript web application for conducting and reviewing Parkinson's disease clinical study sessions. Experimenters can authenticate, onboard participants with consent capture, guide briefing/debriefing scripts, trigger exercise recordings, and inspect synchronized multi-channel sensor signal visualizations.
+
+**Related Repository:** [pks-backend](https://github.com/wax0714/pks-backend) (NestJS authentication service & API gateway)
+
+---
+
+## Key Features
+
+- **Guided 4-Step Experiment Workflow:** `Profile & Consent` → `Briefing` → `Exercise Recording` → `Debriefing`, with step progress tracking and unsaved-data confirmation guards.
+- **Experiment Management:** Filterable, paginated experiment directory (patient number, age calculated from DOB, gender, participant status, creation date) backed by SWR caching and periodic revalidation.
+- **Multi-Channel Signal Visualization:** Interactive Recharts visualizations for **Mouth Opening** (vertical/horizontal), **Sound Pressure** (`Pa`/`dB`), **Foot Speed** (`cm/s`), and **Step Lengths** (`cm`), featuring synchronized charts, brush zoom, and toggleable Average/Median reference lines.
+- **Session Control:** Start, stop, restart, and annotate individual exercises while polling the backend until processed signal data is ready.
+
+---
+
+## Tech Stack
+
+- **Framework & Build:** React 18, TypeScript (`strict` mode), Vite 5
+- **Routing & Data Fetching:** Wouter, SWR
+- **Data Visualization & Icons:** Recharts, Lucide React
+- **Styling:** CSS3 with custom design tokens (`src/index.css`) and responsive breakpoints
+
+---
+
+## Architecture Overview
+
+```text
+[ pks-app (React/Vite :5173) ]
+             │
+             ▼ HTTP / REST
+[ pks-backend (NestJS :3000) ]  ──▶  Local auth (/auth/login) & user store
+             │
+             ▼ Proxy (/experiments, /exercises)
+[ Downstream Sensor & Experiment Service (:8080) ]
+```
 
 ---
 
@@ -8,95 +44,95 @@ A web application designed for conducting, tracking, and analyzing Parkinson's r
 
 ```text
 pks-app/
-├── public/                 # Static public assets
 ├── src/
-│   ├── components/         # Reusable UI components
-│   │   ├── Button/         # Styled button component
-│   │   ├── ConfirmModal/   # Confirmation modal dialog
-│   │   ├── ExperimentFooter/# Sticky footer navigation for experiment steps
-│   │   ├── FormField/      # Form input & wrapper controls
-│   │   ├── Header/         # Global application header & step progress bar
-│   │   ├── InfoField/      # Key-value detail field display
-│   │   ├── KebabMenu/      # Dropdown context menu
-│   │   ├── ParticipantProfileCard/ # Reusable participant summary card
-│   │   ├── ProgressBar/    # Experiment step wizard progress bar
-│   │   ├── RealtimeGraph/  # Dynamic streaming signal chart
-│   │   ├── SearchableSelect/# Custom searchable dropdown input
-│   │   ├── SignalChart/    # Recharts data visualization wrapper
-│   │   ├── SkeletonLoader/ # Loading state skeleton placeholders
-│   │   └── StatusBadge/    # Status pill indicator
+│   ├── components/                # Reusable UI & visualization components
+│   │   ├── Button/
+│   │   ├── ConfirmModal/
+│   │   ├── ExperimentFooter/
+│   │   ├── FormField/
+│   │   ├── Header/
+│   │   ├── InfoField/
+│   │   ├── KebabMenu/
+│   │   ├── ParticipantProfileCard/
+│   │   ├── ProgressBar/
+│   │   ├── ScriptPanel/
+│   │   ├── SearchableSelect/
+│   │   ├── SignalChart/           # Recharts wrapper (sync, brush, avg/median lines)
+│   │   ├── SkeletonLoader/
+│   │   ├── StatusBadge/
+│   │   └── SurfaceCard/
 │   ├── lib/
-│   │   ├── api.ts          # API base URL configuration & SWR fetcher
-│   │   └── types.ts        # TypeScript data interfaces & types
-│   ├── pages/              # Application views & route pages
-│   │   ├── Briefing/       # Study briefing script page
-│   │   ├── Debriefing/     # Study debriefing & save page
-│   │   ├── ExerciseDetail/ # Detail view for a specific recorded exercise
-│   │   ├── Exercises/      # Live exercise recording & signal view
-│   │   ├── ExperimentDetail/# Detailed view of a past experiment
-│   │   ├── ExperimentList/ # Filterable list of all experiments
-│   │   ├── Login/          # User authentication page
-│   │   └── ProfileConsent/ # Participant intake & data privacy consent
-│   ├── App.tsx             # Main application layout, routing & state management
-│   ├── App.css             # Shared global utility & layout styles
-│   ├── index.css           # CSS design tokens, reset & keyframe animations
-│   └── index.tsx           # React DOM root entry point
-├── package.json            # Project dependencies & scripts
-└── vite.config.ts          # Vite bundler configuration
+│   │   ├── api.ts                 # API base URL and SWR JSON fetcher
+│   │   └── types.ts               # TypeScript contracts derived from OpenAPI spec
+│   ├── pages/
+│   │   ├── Briefing/              # Study briefing script
+│   │   ├── Debriefing/            # Summary & final save
+│   │   ├── ExerciseDetail/        # Recorded signal analysis with reference lines
+│   │   ├── Exercises/             # Exercise recording & polling view
+│   │   ├── ExperimentDetail/      # Single experiment overview
+│   │   ├── ExperimentList/        # Filterable, paginated experiment table
+│   │   ├── Login/                 # Experimenter sign-in
+│   │   └── ProfileConsent/        # Participant intake & consent form
+│   ├── App.tsx                    # Routing, auth guard & experiment flow state
+│   ├── App.css
+│   ├── index.css                  # Design tokens & animations
+│   ├── index.tsx
+│   └── vite-env.d.ts
+├── .env.example
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
 ---
 
-## Frontend Login Credentials
-
-To sign in to the application, start the backend server (`pks-backend` at `http://localhost:3000`) and use the following credentials on the login screen (`/login`):
-
-| Role | Username | Password | Status | Access Level |
-| :--- | :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `password` | Active | Full access (Experiment creation, data entry, history) |
-| **User** | `blockeduser` | `password` | Blocked | Restricted from logging in by backend auth guard |
-
----
-
-## Getting Started
+## Getting Started (Local Development)
 
 ### Prerequisites
-- **Node.js**: v18.0.0 or higher
-- **npm**: v9.0.0 or higher
-- **Backend API**: Ensure `pks-backend` is running on `http://localhost:3000`
+- **Node.js** v18+ and **npm** v9+
+- Running [`pks-backend`](https://github.com/wax0714/pks-backend) at `http://localhost:3000`
+- Running downstream experiment/sensor service at `http://localhost:8080` (required for `/experiments` and `/exercises` routes proxied by `pks-backend`)
 
-### Installation
+### Environment Variables
 
-Install dependencies:
+Copy `.env.example` to `.env` if you need to override the backend API URL:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `VITE_API_BASE_URL` | `http://localhost:3000` | Base URL for `pks-backend` REST requests |
+
+### Setup & Run
+
 ```bash
 npm install
+npm run dev
+```
+
+The app starts at `http://localhost:5173`.
+
+### Demo Login Credentials (Local Exam Data)
+
+| Role | Username | Password | Expected Behavior |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin` | `password` | Active account with full access |
+| **Blocked User** | `blockeduser` | `password` | Rejected on protected backend routes by `BlockedGuard` |
+
+### Available Scripts
+
+```bash
+npm run dev        # Start Vite dev server with HMR
+npm run typecheck  # Run TypeScript type checking (tsc --noEmit)
+npm run build      # Build production bundle into dist/
+npm run preview    # Preview the built bundle locally
 ```
 
 ---
 
-## Development & Production Commands
+## Academic Scope & Known Limitations
 
-### Running in Development Mode
-Start the Vite development server with Hot Module Replacement (HMR):
-```bash
-npm run dev
-```
-By default, the app runs at `http://localhost:5173`.
-
-### Type Checking
-Run the TypeScript type checker without emitting files:
-```bash
-npx tsc --noEmit
-```
-
-### Production Build
-Compile TypeScript and build optimized static assets into the `dist/` folder:
-```bash
-npm run build
-```
-
-### Preview Production Build
-Locally preview the production bundle generated in `dist/`:
-```bash
-npm run preview
-```
+- Built for local university exam evaluation; not hardened for clinical or production deployment.
+- Exercise export (`ExerciseDetail`) is currently a UI placeholder.
